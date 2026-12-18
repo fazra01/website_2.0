@@ -22,57 +22,96 @@
        OPENING
   ====================================== -->
 
-  <section class="tz-opening" id="tzOpening">
+  <section class="tz-opening-wrap">
 
-    <div class="tz-opening-left">
+    <div class="tz-hero-title-wrap">
 
-      <h1
-        class="tz-moving-title"
-        id="tzMovingTitle"
-      >
+      <h1 class="tz-hero-title">
         The Griffin MSI
       </h1>
-
-      <div
-        class="tz-meta"
-        data-reveal
-      >
-        <p>Summer 2025</p>
-        <p>Design Internship</p>
-        <p>Chicago, IL</p>
-      </div>
 
     </div>
 
 
-    <div class="tz-opening-right">
+    <section class="tz-hero">
 
-      <figure
-        class="tz-hero"
-        data-reveal
-      >
+      <div class="tz-hero-left"></div>
+
+      <figure class="tz-hero-image">
+
         <img
           src="images/hero.jpg"
           alt="Overview rendering of the exhibition"
         >
+
       </figure>
 
+    </section>
 
-      <div
-        class="tz-opening-copy"
+  </section>
+
+
+  <!-- =====================================
+       LOCATION
+  ====================================== -->
+
+  <div class="tz-intro-head">
+
+    <div></div>
+
+    <p class="tz-intro-location">
+      Chicago, IL
+    </p>
+
+  </div>
+
+
+
+  <!-- =====================================
+       INTRO
+  ====================================== -->
+
+  <section class="tz-intro">
+
+    <div class="tz-intro-content">
+
+      <p
+        class="tz-intro-year"
         data-reveal
       >
-        <p>
-          I worked at the Kenneth C. Griffin Museum of Science and Industry
-          as a Design Intern. I developed 3D environment models and produced
-          weekly renderings for The Paul Tazewell Exhibit, which opened on
-          January 19th, 2026.
+        Summer 2025
+      </p>
+
+
+      <div class="tz-intro-main">
+
+        <p
+          class="tz-intro-role"
+          data-reveal
+        >
+          Design Internship
         </p>
 
-        <p>
-          These renders guided discussions on spatial layout, lighting,
-          and artifact protection during leadership reviews.
-        </p>
+
+        <div
+          class="tz-intro-copy"
+          data-reveal
+        >
+
+          <p>
+            I worked at the Kenneth C. Griffin Museum of Science and Industry
+            as a Design Intern. I developed 3D environment models and produced
+            weekly renderings for The Paul Tazewell Exhibit, which opened on
+            January 19th, 2026.
+          </p>
+
+          <p>
+            These renders guided discussions on spatial layout, lighting,
+            and artifact protection during leadership reviews.
+          </p>
+
+        </div>
+
       </div>
 
     </div>
@@ -82,149 +121,214 @@
 
 
   <!-- =====================================
-       ROOM 3 — FIRST LARGE IMAGE MOMENT
+       ROOM 3 — INTERACTIVE DESIGN STUDY
   ====================================== -->
 
-  <section class="tz-room3-section">
+  <section class="tz-room3-story">
 
-    <figure
-      class="tz-room3"
-      data-reveal
-    >
-      <img
-        src="images/room3.jpg"
-        alt="Room 3 exhibition rendering"
-      >
-    </figure>
+    <div class="tz-room3-sticky">
+
+      <figure class="tz-room3">
+
+        <img
+          src="images/room3.jpg"
+          alt="Room 3 exhibition rendering"
+        >
+
+
+        <!-- =====================================
+             ANIMATED ARROWS
+        ====================================== -->
+
+        <svg
+          class="tz-room3-arrows"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <marker
+              id="room3ArrowHead"
+              viewBox="0 0 4 4"
+              markerWidth="1.7"
+              markerHeight="1.7"
+              refX="3.5"
+              refY="2"
+              orient="auto"
+              markerUnits="userSpaceOnUse"
+            >
+              <path
+                d="M .5 .5 L 3.5 2 L .5 3.5"
+                fill="none"
+                stroke="#111"
+                stroke-width=".5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </marker>
+          </defs>
+
+          <!-- 01 — PLATFORMS / GLASS HEIGHT -->
+          <g class="tz-room3-arrow tz-room3-arrow-1">
+            <path class="tz-room3-line" pathLength="1"
+              d="M 22 16 C 29 19, 36 27, 42 38" />
+            <path class="tz-room3-head"
+              d="M 22 16 C 29 19, 36 27, 42 38"
+              marker-end="url(#room3ArrowHead)" />
+            <circle class="tz-room3-target" cx="42" cy="38" r=".35" />
+          </g>
+
+          <!-- 02 — GLASS CASE -->
+          <g class="tz-room3-arrow tz-room3-arrow-2">
+            <path class="tz-room3-line" pathLength="1"
+              d="M 82 17 C 77 28, 70 44, 63 64" />
+            <path class="tz-room3-head"
+              d="M 82 17 C 77 28, 70 44, 63 64"
+              marker-end="url(#room3ArrowHead)" />
+            <circle class="tz-room3-target" cx="63" cy="64" r=".35" />
+          </g>
+
+          <!-- 03 — EXTRA MANNEQUIN -->
+          <g class="tz-room3-arrow tz-room3-arrow-3">
+            <path class="tz-room3-line" pathLength="1"
+              d="M 24 80 C 28 68, 36 55, 46 45" />
+            <path class="tz-room3-head"
+              d="M 24 80 C 28 68, 36 55, 46 45"
+              marker-end="url(#room3ArrowHead)" />
+            <circle class="tz-room3-target" cx="46" cy="45" r=".35" />
+          </g>
+        </svg>
+
+
+
+        <!-- =====================================
+             CALLOUT 01
+        ====================================== -->
+
+        <aside class="tz-callout tz-callout-1">
+
+          <span class="tz-callout-number">
+            01
+          </span>
+
+          <p>
+            We studied the height and distance of the platforms to understand
+            how tall the protective glass needed to be.
+          </p>
+
+        </aside>
+
+
+
+        <!-- =====================================
+             CALLOUT 02
+        ====================================== -->
+
+        <aside class="tz-callout tz-callout-2">
+
+          <span class="tz-callout-number">
+            02
+          </span>
+
+          <p>
+            I tested enclosing the costume in a full glass case to see how much
+            the enclosure changed its visibility in the room.
+          </p>
+
+        </aside>
+
+
+
+        <!-- =====================================
+             CALLOUT 03
+        ====================================== -->
+
+        <aside class="tz-callout tz-callout-3">
+
+          <span class="tz-callout-number">
+            03
+          </span>
+
+          <p>
+            I added an extra mannequin here to test whether there was room for
+            another costume without making the space feel crowded.
+          </p>
+
+        </aside>
+
+
+      </figure>
+
+    </div>
 
   </section>
 
 
 
-  <!-- =====================================
-       PROCESS
-  ====================================== -->
+  <!-- PROCESS — text transitions into the two renderings -->
 
-  <section
-    class="tz-process-copy"
-    data-reveal
-  >
-    <p>
-      I joined the design team midway through the exhibit’s conceptual
-      development phase. My responsibilities focused on translating
-      physical measurements into digital models, creating iterative
-      renders, and refining lighting schemes that matched the curatorial
-      narrative. I participated in cross-department meetings where creative
-      direction, accessibility, and artifact presentation strategies were
-      discussed.
-    </p>
+  <section class="tz-scene">
+    <div class="tz-scene-stage">
+
+      <div class="tz-scene-copy tz-process-copy">
+        <p>
+          I joined the design team midway through the exhibit’s conceptual
+          development phase. My responsibilities focused on translating
+          physical measurements into digital models, creating iterative
+          renders, and refining lighting schemes that matched the curatorial
+          narrative. I participated in cross-department meetings where creative
+          direction, accessibility, and artifact presentation strategies were
+          discussed.
+        </p>
+      </div>
+
+      <div class="tz-scene-images tz-render-pair">
+        <figure class="tz-room4">
+          <img src="images/room4.jpg" alt="Exhibition rendering">
+        </figure>
+
+        <figure class="tz-room5-detail">
+          <img src="images/room5_2.jpg" alt="Exhibition lighting study">
+        </figure>
+      </div>
+
+    </div>
   </section>
 
 
+  <!-- REFLECTION — text transitions into the early studies -->
 
-  <!-- =====================================
-       TWO IMAGE COMPOSITION
-  ====================================== -->
+  <section class="tz-scene">
+    <div class="tz-scene-stage">
 
-  <section class="tz-render-pair">
+      <div class="tz-scene-copy tz-reflection">
+        <p>
+          These renderings were eventually shown to Paul, and I had the honor
+          of joining meetings with him in person. The process made me think
+          about the importance of visualization in concept development.
+          It showed me how quickly ideas can shift, and how much a rendering
+          can shape the way a concept is understood and discussed.
+        </p>
+      </div>
 
-    <figure
-      class="tz-room4"
-      data-reveal
-    >
-      <img
-        src="images/room4.jpg"
-        alt="Exhibition rendering"
-      >
-    </figure>
+      <div class="tz-scene-images tz-study-pair">
+        <figure>
+          <img src="images/early_room3.jpg" alt="Early spatial rendering">
+        </figure>
 
+        <figure>
+          <img src="images/early_room5.png" alt="Early rendering of Room 5">
+          <figcaption>Early rendering of Room 5</figcaption>
+        </figure>
+      </div>
 
-    <figure
-      class="tz-room5-detail"
-      data-reveal
-    >
-      <img
-        src="images/room5_2.jpg"
-        alt="Exhibition lighting study"
-      >
-    </figure>
-
+    </div>
   </section>
 
-
-
-  <!-- =====================================
-       REFLECTION
-  ====================================== -->
-
-  <section
-    class="tz-reflection"
-    data-reveal
-  >
-    <p>
-      These renderings were eventually shown to Paul, and I had the honor
-      of joining meetings with him in person. The process made me think
-      about the importance of visualization in concept development.
-      It showed me how quickly ideas can shift, and how much a rendering
-      can shape the way a concept is understood and discussed.
-    </p>
-  </section>
-
-
-
-  <!-- =====================================
-       EARLY ROOM STUDY
-  ====================================== -->
-
-  <figure
-    class="tz-early-room3"
-    data-reveal
-  >
-    <img
-      src="images/early_room3.jpg"
-      alt="Early spatial rendering"
-    >
+  <figure class="tz-study-final" data-reveal>
+    <img src="images/room5_3.jpg" alt="Final rendering of Room 5">
+    <figcaption>Final rendering of the same room</figcaption>
   </figure>
-
-
-
-  <!-- =====================================
-       ROOM 5 — DEVELOPMENT
-  ====================================== -->
-
-  <section class="tz-room5-sequence">
-
-    <figure
-      class="tz-room5-early"
-      data-reveal
-    >
-      <img
-        src="images/early_room5.png"
-        alt="Early rendering of Room 5"
-      >
-
-      <figcaption>
-        Early rendering of Room 5
-      </figcaption>
-    </figure>
-
-
-    <figure
-      class="tz-room5-final"
-      data-reveal
-    >
-      <img
-        src="images/room5_3.jpg"
-        alt="Final rendering of Room 5"
-      >
-
-      <figcaption>
-        Final rendering of the same room
-      </figcaption>
-    </figure>
-
-  </section>
-
 
 </main>
 
@@ -239,5 +343,7 @@
 <script src="adam.js"></script>
 <script src="swup-init.js"></script>
 
+
 </body>
+
 </html>

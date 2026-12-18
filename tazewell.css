@@ -32,9 +32,11 @@ p {
 
 img {
   display: block;
+
   width: 100%;
   height: auto;
 }
+
 
 
 /* =====================================
@@ -54,6 +56,7 @@ img {
 }
 
 
+
 /* =====================================
    SAME REVEAL LANGUAGE AS ADAM
 ===================================== */
@@ -61,7 +64,8 @@ img {
 .tazewell-page [data-reveal] {
   opacity: 0;
 
-  transform: translateY(28px);
+  transform:
+    translateY(28px);
 
   transition:
     opacity .7s ease,
@@ -71,28 +75,188 @@ img {
 
 .tazewell-page [data-reveal].is-visible {
   opacity: 1;
-  transform: translateY(0);
+
+  transform:
+    translateY(0);
 }
 
 
 
 /* =====================================
    OPENING
-
-   Uses the same 24vw + 8vw relationship
-   as Adam's editorial sections.
 ===================================== */
 
-.tz-opening {
+.tz-opening-wrap {
   position: relative;
 
-  min-height: 100vh;
+  height: 118vh;
+
+  background:
+    #f7f7f3;
+}
+
+
+
+/* =====================================
+   GRIFFIN TITLE
+===================================== */
+
+.tz-hero-title-wrap {
+  position: sticky;
+
+  top: 50vh;
+
+  width: 50vw;
+  height: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transform:
+    translateY(-50%);
+
+  z-index: 10;
+
+  pointer-events: none;
+}
+
+
+.tz-hero-title {
+  margin: 0;
+
+  font-size:
+    clamp(56px, 5.2vw, 96px);
+
+  line-height: .95;
+
+  font-weight: 400;
+
+  text-align: center;
+
+  white-space: nowrap;
+}
+
+
+
+/* =====================================
+   HERO
+===================================== */
+
+.tz-hero {
+  width: 100%;
+  height: 100vh;
+
+  display: grid;
+
+  grid-template-columns:
+    1fr
+    1fr;
+}
+
+
+.tz-hero-left {
+  height: 100vh;
+
+  background:
+    #f7f7f3;
+}
+
+
+.tz-hero-image {
+  margin: 0;
+
+  width: 100%;
+  height: 100vh;
+
+  overflow: hidden;
+}
+
+
+.tz-hero-image img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  object-position:
+    center;
+}
+
+
+
+/* =====================================
+   CHICAGO
+===================================== */
+
+.tz-intro-head {
+  position: relative;
+
+  z-index: 5;
+
+  height: 0;
 
   padding:
-    13vh
-    var(--page-x)
-    14vh;
+    0
+    var(--page-x);
 
+  display: grid;
+
+  grid-template-columns:
+    1fr
+    1fr;
+}
+
+
+.tz-intro-location {
+  grid-column: 2;
+
+  justify-self: end;
+
+  margin: 0;
+
+  font-family:
+    "Times New Roman",
+    Times,
+    serif;
+
+  font-size:
+    clamp(42px, 4.5vw, 72px);
+
+  line-height: .95;
+
+  font-weight: 400;
+
+  white-space: nowrap;
+
+  transform:
+    translateY(-50%);
+}
+
+
+
+/* =====================================
+   PROJECT INTRO
+===================================== */
+
+.tz-intro {
+  position: relative;
+
+  padding:
+    24vh
+    var(--page-x)
+    18vh;
+}
+
+
+
+/* =====================================
+   YEAR + CONTENT
+===================================== */
+
+.tz-intro-content {
   display: grid;
 
   grid-template-columns:
@@ -105,129 +269,276 @@ img {
 }
 
 
-
-/* LEFT COLUMN */
-
-.tz-opening-left {
-  position: relative;
-
-  min-height: 68vh;
-}
-
-
-/* THIS IS A REAL TITLE AGAIN */
-
-.tz-moving-title {
+.tz-intro-year {
   margin: 0;
 
   font-size:
-    clamp(42px, 4.5vw, 72px);
+    clamp(19px, 1.35vw, 23px);
 
-  line-height: .95;
-
-  font-weight: 400;
-
-  white-space: nowrap;
-
-  will-change: transform;
-}
-
-
-
-/* SMALL INFO */
-
-.tz-meta {
-  position: absolute;
-
-  left: 0;
-  bottom: 0;
-
-  font-size:
-    var(--small-size);
-
-  line-height: 1.35;
-}
-
-
-.tz-meta p {
-  margin-bottom: .35em;
-}
-
-
-
-/* RIGHT SIDE */
-
-.tz-opening-right {
-  display: flex;
-  flex-direction: column;
-
-  align-items: flex-end;
-}
-
-
-
-/* NARROW ISOMETRIC IMAGE */
-
-.tz-hero {
-  width:
-    min(23vw, 350px);
-
-  margin-right: 3vw;
-}
-
-
-
-/* INTRO COPY */
-
-.tz-opening-copy {
-  align-self: flex-start;
-
-  width:
-    min(54vw, 780px);
-
-  margin-top: 10vh;
-
-  font-size:
-    var(--copy-size);
-
-  line-height: 1.5;
-}
-
-
-.tz-opening-copy p {
-  margin-bottom: 1.45em;
+  line-height: 1.2;
 }
 
 
 
 /* =====================================
-   ROOM 3
-
-   Like Adam's stills:
-   image suddenly gets enormous.
+   RIGHT CONTENT COLUMN
 ===================================== */
 
-.tz-room3-section {
-  padding:
-    5vh
+.tz-intro-main {
+  width: 100%;
+}
+
+
+.tz-intro-role {
+  margin:
     0
-    13vh;
+    0
+    7vh;
+
+  font-size:
+    clamp(16px, 1.1vw, 19px);
+
+  line-height: 1.3;
+
+  font-style: italic;
+}
+
+
+.tz-intro-copy {
+  width: 720px;
+
+  max-width: 100%;
+
+  font-size:
+    clamp(17px, 1.2vw, 20px);
+
+  line-height: 1.4;
+}
+
+
+.tz-intro-copy p {
+  margin:
+    0
+    0
+    1.5em;
+}
+
+
+
+/* =====================================
+   ROOM 3 — SCROLL STORY
+===================================== */
+
+.tz-room3-story {
+  position: relative;
+
+  /* The sticky scroll sequence is enabled below when supported. */
+  height: auto;
+
+  padding: 5vh 0 13vh;
+}
+
+
+.tz-room3-sticky {
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
 }
 
 
 .tz-room3 {
+  position: relative;
+
   width: 92vw;
 
-  margin-left: auto;
-  margin-right: auto;
+  margin: 0;
+}
+
+
+.tz-room3 > img {
+  display: block;
+
+  width: 100%;
+  height: auto;
+}
+
+
+
+/* =====================================
+   ROOM 3 — ARROWS
+===================================== */
+
+.tz-room3-arrows {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: visible;
+
+  color: #111;
+
+  pointer-events: none;
+}
+
+
+/* Draw the line and show the arrowhead separately. */
+.tz-room3-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: .22;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.tz-room3-head {
+  fill: none;
+  stroke: none;
+}
+
+.tz-room3-target {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* =====================================
+   ROOM 3 — CALLOUTS
+===================================== */
+
+.tz-callout {
+  position: absolute;
+
+  width:
+    min(22vw, 320px);
+
+  padding:
+    15px
+    17px
+    16px;
+
+  background:
+    rgba(247,247,243,.96);
+
+  border:
+    1px solid rgba(17,17,17,.32);
+
+  box-shadow:
+    0 3px 16px rgba(0,0,0,.08);
+
+  font-size:
+    clamp(14px, .95vw, 16px);
+
+  line-height: 1.32;
+
+  opacity: 1;
+
+  pointer-events: none;
+}
+
+
+.tz-callout.is-visible {
+  opacity: 1;
+
+  transform:
+    translateY(0);
+}
+
+
+.tz-callout-number {
+  display: block;
+
+  margin-bottom: 9px;
+
+  font-size:
+    clamp(12px, .8vw, 14px);
+
+  line-height: 1;
+
+  font-style: italic;
+}
+
+
+.tz-callout p {
+  margin: 0;
+}
+
+
+
+/* =====================================
+   CALLOUT POSITIONS
+===================================== */
+
+
+/* 01 — PLATFORM / GLASS HEIGHT */
+
+.tz-callout-1 {
+  left: 4%;
+  top: 6%;
+
+  transform:
+    translateY(0)
+    rotate(-1deg);
+}
+
+
+.tz-callout-1.is-visible {
+  transform:
+    translateY(0)
+    rotate(-1deg);
+}
+
+
+
+/* 02 — GLASS CASE */
+
+.tz-callout-2 {
+  right: 4%;
+  top: 7%;
+
+  transform:
+    translateY(0)
+    rotate(1deg);
+}
+
+
+.tz-callout-2.is-visible {
+  transform:
+    translateY(0)
+    rotate(1deg);
+}
+
+
+
+/* 03 — EXTRA MANNEQUIN */
+
+.tz-callout-3 {
+  left: 5%;
+  bottom: 5%;
+
+  transform:
+    translateY(0)
+    rotate(.7deg);
+}
+
+
+.tz-callout-3.is-visible {
+  transform:
+    translateY(0)
+    rotate(.7deg);
 }
 
 
 
 /* =====================================
    PROCESS TEXT
-
-   Large centered editorial breathing room.
 ===================================== */
 
 .tz-process-copy {
@@ -253,9 +564,6 @@ img {
 
 /* =====================================
    ROOM 4 + ROOM 5 DETAIL
-
-   Sight Unseen influence happens HERE:
-   unequal scale + offset.
 ===================================== */
 
 .tz-render-pair {
@@ -278,16 +586,10 @@ img {
 }
 
 
-
-/* BIGGER FIRST IMAGE */
-
 .tz-room4 {
   width: 100%;
 }
 
-
-
-/* SMALLER IMAGE ENTERS LOWER */
 
 .tz-room5-detail {
   width: 100%;
@@ -326,8 +628,6 @@ img {
 
 /* =====================================
    EARLY ROOM 3
-
-   Isolated smaller image.
 ===================================== */
 
 .tz-early-room3 {
@@ -344,9 +644,6 @@ img {
 
 /* =====================================
    ROOM 5 DEVELOPMENT
-
-   Small provisional image →
-   much larger resolved image.
 ===================================== */
 
 .tz-room5-sequence {
@@ -356,9 +653,6 @@ img {
 }
 
 
-
-/* EARLY — LEFT */
-
 .tz-room5-early {
   width: 44vw;
 
@@ -366,9 +660,6 @@ img {
     var(--page-x);
 }
 
-
-
-/* FINAL — BIGGER + RIGHT */
 
 .tz-room5-final {
   width: 70vw;
@@ -386,8 +677,6 @@ img {
 
 /* =====================================
    CAPTIONS
-
-   EXACT SCALE LANGUAGE FROM ADAM STILLS
 ===================================== */
 
 figcaption {
@@ -414,69 +703,157 @@ figcaption {
 
   /* OPENING */
 
-  .tz-opening {
-    min-height: auto;
+  .tz-opening-wrap {
+    height: auto;
+  }
+
+
+  .tz-hero-title-wrap {
+    position: static;
+
+    width: 100%;
+    height: auto;
+
+    padding:
+      12vh
+      var(--page-x)
+      8vh;
+
+    transform: none;
+  }
+
+
+  .tz-hero-title {
+    font-size:
+      clamp(42px, 12vw, 62px);
+
+    white-space: normal;
+  }
+
+
+  .tz-hero {
+    height: auto;
+
+    display: block;
+  }
+
+
+  .tz-hero-left {
+    display: none;
+  }
+
+
+  .tz-hero-image {
+    width: 100%;
+    height: 80vh;
+  }
+
+
+  /* LOCATION */
+
+  .tz-intro-head {
+    height: auto;
 
     display: block;
 
     padding:
-      11vh
+      8vh
+      var(--page-x)
+      0;
+  }
+
+
+  .tz-intro-location {
+    transform: none;
+
+    font-size:
+      clamp(38px, 11vw, 58px);
+  }
+
+
+  /* INTRO */
+
+  .tz-intro {
+    padding:
+      10vh
       var(--page-x)
       15vh;
   }
 
 
-  .tz-opening-left {
-    min-height: auto;
-  }
-
-
-  .tz-moving-title {
-    font-size:
-      clamp(42px, 12vw, 62px);
-
-    transform:
-      none !important;
-  }
-
-
-  .tz-meta {
-    position: static;
-
-    margin-top: 7vh;
-  }
-
-
-  .tz-opening-right {
+  .tz-intro-content {
     display: block;
   }
 
 
-  .tz-hero {
-    width: 46vw;
+  .tz-intro-year {
+    margin-bottom: 7vh;
+  }
+
+
+  .tz-intro-role {
+    margin-bottom: 5vh;
+  }
+
+
+  .tz-intro-copy {
+    width: 100%;
+  }
+
+
+  /* ROOM 3 */
+
+  .tz-room3-story {
+    height: auto;
+
+    padding:
+      5vh
+      0
+      14vh;
+  }
+
+
+  .tz-room3-sticky {
+    position: static;
+
+    height: auto;
+
+    display: block;
+
+    overflow: visible;
+  }
+
+
+  .tz-room3 {
+    width: 92vw;
 
     margin:
-      10vh
-      0
       0
       auto;
   }
 
 
-  .tz-opening-copy {
+  .tz-room3-arrows {
+    display: none;
+  }
+
+
+  .tz-callout {
+    position: static;
+
     width: 100%;
 
-    margin-top: 10vh;
+    margin-top: 18px;
+
+    opacity: 1;
+
+    transform:
+      none !important;
+
+    box-shadow: none;
+
+    pointer-events: auto;
   }
-
-
-
-  /* BIG IMAGE */
-
-  .tz-room3 {
-    width: 92vw;
-  }
-
 
 
   /* TEXT */
@@ -488,7 +865,6 @@ figcaption {
     font-size:
       clamp(18px, 5vw, 21px);
   }
-
 
 
   /* IMAGE PAIR */
@@ -516,7 +892,6 @@ figcaption {
   }
 
 
-
   /* EARLY STUDY */
 
   .tz-early-room3 {
@@ -528,7 +903,6 @@ figcaption {
       15vh
       auto;
   }
-
 
 
   /* ROOM 5 */
@@ -547,4 +921,273 @@ figcaption {
       0;
   }
 
+}
+
+
+
+/* =====================================
+   ROOM 3 — SCROLL ANIMATION
+===================================== */
+
+/* Scroll-linked drawing where supported. Otherwise all notes and
+   arrows remain visible. Mobile and reduced-motion users see them
+   without animation. */
+@supports (animation-timeline: view()) and (view-timeline-name: --room3) {
+  @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+    .tz-room3-story {
+      height: 320vh;
+      padding: 0;
+      view-timeline-name: --room3;
+      view-timeline-axis: block;
+    }
+
+    .tz-room3-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .tz-room3-arrow-1,
+    .tz-callout-1 {
+      --draw-start: 8%;
+      --draw-end: 25%;
+      --head-start: 22%;
+      --head-end: 27%;
+      --dot-start: 26%;
+      --dot-end: 32%;
+      --note-start: 18%;
+      --note-end: 30%;
+    }
+
+    .tz-room3-arrow-2,
+    .tz-callout-2 {
+      --draw-start: 34%;
+      --draw-end: 50%;
+      --head-start: 47%;
+      --head-end: 52%;
+      --dot-start: 51%;
+      --dot-end: 57%;
+      --note-start: 43%;
+      --note-end: 55%;
+    }
+
+    .tz-room3-arrow-3,
+    .tz-callout-3 {
+      --draw-start: 60%;
+      --draw-end: 77%;
+      --head-start: 74%;
+      --head-end: 79%;
+      --dot-start: 78%;
+      --dot-end: 84%;
+      --note-start: 70%;
+      --note-end: 82%;
+    }
+
+    .tz-room3-line,
+    .tz-room3-head,
+    .tz-room3-target,
+    .tz-callout {
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --room3;
+    }
+
+    .tz-room3-line {
+      animation-name: tz-draw-line;
+      animation-range: contain var(--draw-start) contain var(--draw-end);
+    }
+
+    .tz-room3-head {
+      animation-name: tz-show-head;
+      animation-range: contain var(--head-start) contain var(--head-end);
+    }
+
+    .tz-room3-target {
+      animation-name: tz-show-target;
+      animation-range: contain var(--dot-start) contain var(--dot-end);
+    }
+
+    .tz-callout {
+      animation-name: tz-show-note;
+      animation-range: contain var(--note-start) contain var(--note-end);
+    }
+  }
+}
+
+@keyframes tz-draw-line {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes tz-show-head {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes tz-show-target {
+  from { opacity: 0; transform: scale(.3); }
+  65% { opacity: 1; transform: scale(1.35); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes tz-show-note {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tazewell-page [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* =====================================
+   PROCESS AND REFLECTION — SCROLL TRANSITIONS
+===================================== */
+
+/* Natural flow is the fallback for mobile and reduced motion. */
+.tz-scene {
+  position: relative;
+}
+
+.tz-scene .tz-scene-copy {
+  width: min(58vw, 900px);
+  margin: 0 auto;
+  padding: clamp(48px, 10vh, 120px) 0;
+}
+
+.tz-scene .tz-scene-images {
+  width: 86vw;
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(12px, 3vw, 48px);
+}
+
+.tz-scene .tz-scene-images figure {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.tz-study-final[data-reveal] {
+  width: 92vw;
+  margin: clamp(32px, 5vw, 80px) auto clamp(48px, 8vw, 128px);
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.tz-scene figcaption,
+.tz-study-final figcaption {
+  margin-top: clamp(8px, 1vw, 16px);
+}
+
+/* Keep the white space around each scene. The text fades away as
+   the two images take its place in the same viewport. */
+@supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) and (view-timeline-name: --tz-scene) {
+  @media (min-width: 761px) and (min-height: 550px) and (prefers-reduced-motion: no-preference) {
+    .tz-scene {
+      height: 200vh;
+      height: 200svh;
+      view-timeline-name: --tz-scene;
+      view-timeline-axis: block;
+    }
+
+    .tz-scene-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100svh;
+      display: grid;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .tz-scene-stage > .tz-scene-copy,
+    .tz-scene-stage > .tz-scene-images {
+      grid-area: 1 / 1;
+      padding: 0;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --tz-scene;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .tz-scene-stage > .tz-scene-copy {
+      animation-name: tz-scene-copy-out;
+    }
+
+    .tz-scene-stage > .tz-scene-images {
+      animation-name: tz-scene-images-in;
+    }
+
+    .tz-scene-images img {
+      max-height: 75svh;
+      object-fit: contain;
+    }
+  }
+}
+
+@keyframes tz-scene-copy-out {
+  0%, 32% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  52%, 100% {
+    opacity: 0;
+    translate: 0 -18px;
+  }
+}
+
+@keyframes tz-scene-images-in {
+  0%, 48% {
+    opacity: 0;
+    translate: 0 20px;
+  }
+  70%, 100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* The large final rendering follows the early studies in normal flow. */
+@supports (animation-timeline: view()) and (animation-range: entry 0% entry 65%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tz-study-final {
+      animation: tz-final-in 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+  }
+}
+
+@keyframes tz-final-in {
+  from { opacity: .6; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (max-width: 760px) {
+  .tz-scene .tz-scene-copy {
+    width: 86vw;
+    padding: 48px 0;
+  }
+
+  .tz-scene .tz-scene-images {
+    margin-bottom: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tz-study-final[data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
 }
