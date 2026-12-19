@@ -1076,7 +1076,7 @@ figcaption {
   margin: 0;
 }
 
-.tz-study-final[data-reveal] {
+.tz-study-final {
   width: 92vw;
   margin: clamp(32px, 5vw, 80px) auto clamp(48px, 8vw, 128px);
   opacity: 1;
@@ -1133,6 +1133,37 @@ figcaption {
       max-height: 75svh;
       object-fit: contain;
     }
+
+    /* Give the reflection a third stage for the large final rendering. */
+    .tz-scene--reflection {
+      height: 300vh;
+      height: 300svh;
+    }
+
+    .tz-scene--reflection .tz-scene-stage > .tz-scene-copy {
+      animation-name: tz-reflection-copy-out;
+    }
+
+    .tz-scene--reflection .tz-scene-stage > .tz-scene-images {
+      animation-name: tz-reflection-pair;
+    }
+
+    .tz-scene--reflection .tz-scene-stage > .tz-study-final {
+      grid-area: 1 / 1;
+      width: min(92vw, 142svh);
+      margin: 0 auto;
+      animation-name: tz-reflection-final;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --tz-scene;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .tz-study-final img {
+      max-height: 80svh;
+      object-fit: contain;
+    }
   }
 }
 
@@ -1158,6 +1189,22 @@ figcaption {
   }
 }
 
+@keyframes tz-reflection-copy-out {
+  0%, 18% { opacity: 1; translate: 0 0; }
+  32%, 100% { opacity: 0; translate: 0 -16px; }
+}
+
+@keyframes tz-reflection-pair {
+  0%, 22% { opacity: 0; translate: 0 16px; scale: .98; }
+  36%, 58% { opacity: 1; translate: 0 0; scale: 1; }
+  72%, 100% { opacity: 0; translate: 0 -10px; scale: .97; }
+}
+
+@keyframes tz-reflection-final {
+  0%, 62% { opacity: 0; translate: 0 14px; scale: .88; }
+  80%, 100% { opacity: 1; translate: 0 0; scale: 1; }
+}
+
 /* The large final rendering follows the early studies in normal flow. */
 @supports (animation-timeline: view()) and (animation-range: entry 0% entry 65%) {
   @media (prefers-reduced-motion: no-preference) {
@@ -1170,8 +1217,8 @@ figcaption {
 }
 
 @keyframes tz-final-in {
-  from { opacity: .6; translate: 0 12px; }
-  to { opacity: 1; translate: 0 0; }
+  from { opacity: .25; translate: 0 18px; scale: .94; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
 }
 
 @media (max-width: 760px) {
@@ -1186,7 +1233,7 @@ figcaption {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tz-study-final[data-reveal] {
+  .tz-study-final {
     opacity: 1;
     transform: none;
   }
