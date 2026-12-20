@@ -350,6 +350,15 @@ window.initHomePage = function () {
             return;
         }
 
+        if (key === "cad") {
+            if (typeof swup !== "undefined") {
+                swup.navigate("moroccan-lamp.html");
+            } else {
+                window.location.href = "moroccan-lamp.html";
+            }
+            return;
+        }
+
         console.log("Open project:", key);
         });
         });
