@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>3ds Max &amp; AutoCAD — Fadi Azra</title>
-  <link rel="stylesheet" href="moroccan-lamp.css?v=7">
+  <link rel="stylesheet" href="moroccan-lamp.css?v=11">
   <link rel="stylesheet" href="transitions.css">
 </head>
 <body>
@@ -62,48 +62,32 @@
         </div>
       </section>
 
-      <section class="lamp-sheets" aria-labelledby="lamp-sheets-title">
-        <div class="lamp-sheets-stage">
-          <div class="lamp-sheets-bar" data-reveal>
-            <h2 id="lamp-sheets-title">Drawing set</h2>
-            <div class="lamp-sheet-controls">
-              <span class="lamp-sheet-count" aria-hidden="true" hidden><span data-sheet-current>01</span> / 04</span>
-              <button type="button" data-sheet-prev aria-label="Previous drawing sheet" aria-controls="lamp-sheet-viewport">←</button>
-              <button type="button" data-sheet-next aria-label="Next drawing sheet" aria-controls="lamp-sheet-viewport">→</button>
-              <span class="lamp-sr-only" data-sheet-status aria-live="polite"></span>
+      <section class="lamp-gallery" aria-labelledby="lamp-sheets-title">
+        <div class="lamp-gallery-stage">
+          <div class="lamp-gallery-content">
+            <div class="lamp-gallery-bar">
+              <h2 id="lamp-sheets-title">Drawing set</h2>
             </div>
-          </div>
 
-          <div class="lamp-sheet-viewport" id="lamp-sheet-viewport" data-reveal tabindex="0" role="region" aria-label="Drawing sheets">
-            <div class="lamp-sheet-track">
-              <figure class="lamp-sheet">
-                <a class="lamp-image-link" href="images/moroccan-lamp/sheet-01.png" target="_blank" rel="noopener"
-                   data-lamp-image data-caption="Sheet 01 — Full lantern plan &amp; elevations">
-                  <img src="images/moroccan-lamp/sheet-01.png" alt="Sheet 01 — Plan, elevations, isometric, materials" width="2709" height="1804" loading="eager" fetchpriority="low" decoding="async">
-                </a>
-                <figcaption>Sheet 01 — Full lantern plan &amp; elevations</figcaption>
-              </figure>
-              <figure class="lamp-sheet">
-                <a class="lamp-image-link" href="images/moroccan-lamp/sheet-02.png" target="_blank" rel="noopener"
-                   data-lamp-image data-caption="Sheet 02 — Brass case geometry &amp; Section A–A">
-                  <img src="images/moroccan-lamp/sheet-02.png" alt="Sheet 02 — Brass case geometry and Section A–A" width="2708" height="1807" loading="eager" fetchpriority="low" decoding="async">
-                </a>
-                <figcaption>Sheet 02 — Brass case geometry &amp; Section A–A</figcaption>
-              </figure>
-              <figure class="lamp-sheet">
-                <a class="lamp-image-link" href="images/moroccan-lamp/sheet-03.png" target="_blank" rel="noopener"
-                   data-lamp-image data-caption="Sheet 03 — Stand &amp; base plans with isometrics">
-                  <img src="images/moroccan-lamp/sheet-03.png" alt="Sheet 03 — Stand and circular base with isometric" width="2709" height="1806" loading="eager" fetchpriority="low" decoding="async">
-                </a>
-                <figcaption>Sheet 03 — Stand &amp; base plans with isometrics</figcaption>
-              </figure>
-              <figure class="lamp-sheet">
-                <a class="lamp-image-link" href="images/moroccan-lamp/sheet-04.png" target="_blank" rel="noopener"
-                   data-lamp-image data-caption="Sheet 04 — Ornament, jump rings &amp; glass sheet">
-                  <img src="images/moroccan-lamp/sheet-04.png" alt="Sheet 04 — Ornament, jump rings, glass sheet details" width="2709" height="1797" loading="eager" fetchpriority="low" decoding="async">
-                </a>
-                <figcaption>Sheet 04 — Ornament, jump rings &amp; glass sheet</figcaption>
-              </figure>
+            <div class="lamp-sheet-viewport">
+              <div class="lamp-sheet-track">
+                <figure class="lamp-sheet">
+                  <img draggable="false" src="images/moroccan-lamp/sheet-01.png" alt="Sheet 01 — Plan, elevations, isometric, materials" width="2709" height="1804" loading="eager" fetchpriority="low" decoding="async">
+                  <figcaption>Full lantern plan &amp; elevations</figcaption>
+                </figure>
+                <figure class="lamp-sheet">
+                  <img draggable="false" src="images/moroccan-lamp/sheet-02.png" alt="Sheet 02 — Brass case geometry and Section A–A" width="2708" height="1807" loading="eager" fetchpriority="low" decoding="async">
+                  <figcaption>Brass case geometry &amp; Section A–A</figcaption>
+                </figure>
+                <figure class="lamp-sheet">
+                  <img draggable="false" src="images/moroccan-lamp/sheet-03.png" alt="Sheet 03 — Stand and circular base with isometric" width="2709" height="1806" loading="eager" fetchpriority="low" decoding="async">
+                  <figcaption>Stand &amp; base plans</figcaption>
+                </figure>
+                <figure class="lamp-sheet">
+                  <img draggable="false" src="images/moroccan-lamp/sheet-04.png" alt="Sheet 04 — Ornament, jump rings, glass sheet details" width="2709" height="1797" loading="eager" fetchpriority="low" decoding="async">
+                  <figcaption>Ornament, jump rings &amp; glass details</figcaption>
+                </figure>
+              </div>
             </div>
           </div>
         </div>
@@ -164,6 +148,6 @@
   <script src="home.js"></script>
   <script src="artist-statement.js"></script>
   <script src="adam.js"></script>
-  <script src="swup-init.js"></script>
+  <script src="swup-init.js?v=11"></script>
 </body>
 </html>

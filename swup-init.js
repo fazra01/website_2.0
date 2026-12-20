@@ -788,239 +788,101 @@ function initTazewellPage() {
 }
 
 function initLampSheetGallery(page) {
-  const section = page.querySelector(".lamp-sheets");
-  if (!section) return function () {};
+  const gallery = page.querySelector(".lamp-gallery");
+  if (!gallery) return function () {};
 
-  const stage = section.querySelector(".lamp-sheets-stage");
-  const viewport = section.querySelector(".lamp-sheet-viewport");
-  const track = section.querySelector(".lamp-sheet-track");
-  const slides = [...section.querySelectorAll(".lamp-sheet")];
-  const previous = section.querySelector("[data-sheet-prev]");
-  const next = section.querySelector("[data-sheet-next]");
-  const counter = section.querySelector("[data-sheet-current]");
-  const status = section.querySelector("[data-sheet-status]");
-  const mode = window.matchMedia(
-    "(min-width: 901px) and (min-height: 500px) and (prefers-reduced-motion: no-preference)"
-  );
+  const stage = gallery.querySelector(".lamp-gallery-stage");
+  const content = gallery.querySelector(".lamp-gallery-content");
+  const track = gallery.querySelector(".lamp-sheet-track");
+  const slides = [...gallery.querySelectorAll(".lamp-sheet")];
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (!stage || !content || !track || slides.length < 2) return function () {};
+
   let driven = false;
-  let positions = [];
-  let travel = 0;
-  let active = -1;
-  let target = 0;
-  let rendered = 0;
+  let step = 0;
+  let lead = 0;
   let frame = null;
-  let resizeFrame = null;
-  let lastTime = 0;
-  let touchStart = null;
-  let suppressClick = false;
-  let clickTimer = null;
+  let measureFrame = null;
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const ease = value => value * value * (3 - 2 * value);
+  const position = index => slides[index].offsetLeft - slides[0].offsetLeft;
 
-  function setActive(index) {
-    index = clamp(index, 0, slides.length - 1);
-    if (index === active) return;
-    active = index;
-    counter.textContent = String(index + 1).padStart(2, "0");
-    previous.disabled = index === 0;
-    next.disabled = index === slides.length - 1;
-
-    slides.forEach((slide, i) => {
-      const selected = i === index;
-      slide.classList.toggle("is-active", selected);
-      const link = slide.querySelector("a");
-      if (driven && !selected) link.setAttribute("tabindex", "-1");
-      else link.removeAttribute("tabindex");
-    });
-  }
-
-  function nearest(distance) {
-    let best = 0;
-    positions.forEach((position, i) => {
-      if (Math.abs(position - distance) < Math.abs(positions[best] - distance)) best = i;
-    });
-    return best;
-  }
-
-  function scrollDistance() {
-    const rect = section.getBoundingClientRect();
-    const range = Math.max(1, section.offsetHeight - stage.offsetHeight);
-    return clamp(-rect.top / range, 0, 1) * travel;
-  }
-
-  function paint() {
-    track.style.transform = "translate3d(" + (-rendered) + "px, 0, 0)";
-    setActive(nearest(rendered));
-  }
-
-  function animate(time) {
+  function render() {
     frame = null;
     if (!driven) return;
-    const dt = Math.min(64, lastTime ? time - lastTime : 16);
-    lastTime = time;
-    rendered += (target - rendered) * (1 - Math.exp(-dt / 90));
-    if (Math.abs(target - rendered) < .35) {
-      rendered = target;
-      lastTime = 0;
-      paint();
-      return;
-    }
-    paint();
-    frame = requestAnimationFrame(animate);
+
+    const rect = gallery.getBoundingClientRect();
+    // Let the description leave the frame before the drawing section appears.
+    const revealDistance = Math.max(1, window.innerHeight * .45);
+    const entry = ease(clamp((revealDistance - rect.top) / revealDistance, 0, 1));
+
+    content.style.opacity = String(entry);
+    content.style.transform = "translate3d(0," + ((1 - entry) * 42) + "px,0)";
+
+    const progress = clamp((-rect.top - lead) / step, 0, slides.length - 1);
+    const index = Math.floor(progress);
+    const next = Math.min(index + 1, slides.length - 1);
+    const phase = ease(clamp((progress - index - .22) / .56, 0, 1));
+    const distance = position(index) + (position(next) - position(index)) * phase;
+    track.style.transform = "translate3d(" + (-distance) + "px,0,0)";
   }
 
   function handleScroll() {
-    if (!driven) return;
-    target = scrollDistance();
-    if (frame === null && Math.abs(target - rendered) >= .35) {
-      frame = requestAnimationFrame(animate);
-    }
+    if (driven && frame === null) frame = requestAnimationFrame(render);
   }
 
-  function handleHorizontalScroll() {
-    if (!driven) setActive(nearest(viewport.scrollLeft));
+  function disable() {
+    driven = false;
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    gallery.classList.remove("is-story-driven");
+    gallery.style.removeProperty("--gallery-height");
+    content.style.removeProperty("opacity");
+    content.style.removeProperty("transform");
+    track.style.removeProperty("transform");
   }
 
   function measure() {
-    resizeFrame = null;
-    const oldActive = Math.max(0, active);
-    driven = mode.matches && slides.length > 1;
-
-    if (frame !== null) cancelAnimationFrame(frame);
-    frame = null;
-    lastTime = 0;
-    section.classList.toggle("is-scroll-driven", driven);
-    section.style.removeProperty("--gallery-height");
-    track.style.removeProperty("transform");
-
-    positions = slides.map(slide => slide.offsetLeft - slides[0].offsetLeft);
-    travel = positions[positions.length - 1] || 0;
-    active = -1;
-
-    if (driven && travel > 0) {
-      viewport.scrollLeft = 0;
-      section.style.setProperty("--gallery-height",
-        Math.ceil(stage.offsetHeight + travel * 1.05) + "px");
-      target = scrollDistance();
-      rendered = target;
-      paint();
-    } else {
-      driven = false;
-      section.classList.remove("is-scroll-driven");
-      section.style.removeProperty("--gallery-height");
-      viewport.scrollLeft = positions[oldActive] || 0;
-      setActive(oldActive);
+    measureFrame = null;
+    if (motion.matches || window.innerHeight < 420 ||
+        !window.CSS?.supports("position", "sticky")) {
+      disable();
+      return;
     }
+
+    gallery.classList.add("is-story-driven");
+    if (getComputedStyle(stage).position !== "sticky") {
+      disable();
+      return;
+    }
+
+    driven = true;
+    const height = stage.offsetHeight;
+    step = Math.max(260, Math.round(height * .82));
+    lead = Math.round(height * .12);
+    const tail = Math.round(height * .28);
+    gallery.style.setProperty("--gallery-height",
+      (height + lead + step * (slides.length - 1) + tail) + "px");
+    if (frame !== null) cancelAnimationFrame(frame);
+    render();
   }
 
   function scheduleMeasure() {
-    if (resizeFrame === null) resizeFrame = requestAnimationFrame(measure);
+    if (measureFrame === null) measureFrame = requestAnimationFrame(measure);
   }
 
-  function goTo(index) {
-    index = clamp(index, 0, slides.length - 1);
-    if (driven && travel) {
-      const start = window.scrollY + section.getBoundingClientRect().top;
-      const range = section.offsetHeight - stage.offsetHeight;
-      window.scrollTo({
-        top: start + range * positions[index] / travel,
-        behavior: "smooth"
-      });
-    } else {
-      viewport.scrollTo({
-        left: positions[index],
-        behavior: motion.matches ? "auto" : "smooth"
-      });
-    }
-    status.textContent = "Sheet " + (index + 1) + " of " + slides.length;
-  }
-
-  function goPrevious() { goTo(active - 1); }
-  function goNext() { goTo(active + 1); }
-
-  function handleKeys(event) {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (event.key === "ArrowLeft") { event.preventDefault(); goPrevious(); }
-    if (event.key === "ArrowRight") { event.preventDefault(); goNext(); }
-  }
-
-  function handleWheel(event) {
-    if (!driven || event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
-    const delta = event.deltaX * unit;
-    const rect = section.getBoundingClientRect();
-    const range = section.offsetHeight - stage.offsetHeight;
-    const current = -rect.top / Math.max(1, range) * travel;
-    if ((delta < 0 && current <= 0) || (delta > 0 && current >= travel)) return;
-    event.preventDefault();
-    window.scrollBy({ top: delta * range / travel, behavior: "auto" });
-  }
-
-  function handlePointerDown(event) {
-    if (driven && event.pointerType === "touch") {
-      touchStart = { x: event.clientX, y: event.clientY };
-    }
-  }
-
-  function handlePointerUp(event) {
-    if (!touchStart || event.pointerType !== "touch") return;
-    const dx = event.clientX - touchStart.x;
-    const dy = event.clientY - touchStart.y;
-    touchStart = null;
-    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
-    suppressClick = true;
-    if (clickTimer !== null) clearTimeout(clickTimer);
-    clickTimer = setTimeout(() => { suppressClick = false; clickTimer = null; }, 350);
-    goTo(active + (dx < 0 ? 1 : -1));
-  }
-
-  function cancelPointer() { touchStart = null; }
-
-  function handleClickCapture(event) {
-    if (!suppressClick) return;
-    event.preventDefault();
-    event.stopPropagation();
-    suppressClick = false;
-  }
-
-  viewport.addEventListener("pointerdown", handlePointerDown);
-  viewport.addEventListener("pointerup", handlePointerUp);
-  viewport.addEventListener("pointercancel", cancelPointer);
-  viewport.addEventListener("click", handleClickCapture, true);
-  previous.addEventListener("click", goPrevious);
-  next.addEventListener("click", goNext);
-  section.addEventListener("keydown", handleKeys);
-  stage.addEventListener("wheel", handleWheel, { passive: false });
-  viewport.addEventListener("scroll", handleHorizontalScroll, { passive: true });
   window.addEventListener("scroll", handleScroll, { passive: true });
   window.addEventListener("resize", scheduleMeasure);
-  mode.addEventListener?.("change", scheduleMeasure);
+  motion.addEventListener?.("change", scheduleMeasure);
   measure();
 
   return function cleanupLampSheetGallery() {
-    if (frame !== null) cancelAnimationFrame(frame);
-    if (resizeFrame !== null) cancelAnimationFrame(resizeFrame);
-    if (clickTimer !== null) clearTimeout(clickTimer);
-    viewport.removeEventListener("pointerdown", handlePointerDown);
-    viewport.removeEventListener("pointerup", handlePointerUp);
-    viewport.removeEventListener("pointercancel", cancelPointer);
-    viewport.removeEventListener("click", handleClickCapture, true);
-    previous.removeEventListener("click", goPrevious);
-    next.removeEventListener("click", goNext);
-    section.removeEventListener("keydown", handleKeys);
-    stage.removeEventListener("wheel", handleWheel);
-    viewport.removeEventListener("scroll", handleHorizontalScroll);
+    if (measureFrame !== null) cancelAnimationFrame(measureFrame);
     window.removeEventListener("scroll", handleScroll);
     window.removeEventListener("resize", scheduleMeasure);
-    mode.removeEventListener?.("change", scheduleMeasure);
-    slides.forEach(slide => {
-      slide.classList.remove("is-active");
-      slide.querySelector("a").removeAttribute("tabindex");
-    });
-    section.classList.remove("is-scroll-driven");
-    section.style.removeProperty("--gallery-height");
-    track.style.removeProperty("transform");
+    motion.removeEventListener?.("change", scheduleMeasure);
+    disable();
   };
 }
 
