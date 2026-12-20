@@ -787,110 +787,10 @@ function initTazewellPage() {
   };
 }
 
-function initLampSheetGallery(page) {
-  const gallery = page.querySelector(".lamp-gallery");
-  if (!gallery) return function () {};
-
-  const stage = gallery.querySelector(".lamp-gallery-stage");
-  const content = gallery.querySelector(".lamp-gallery-content");
-  const track = gallery.querySelector(".lamp-sheet-track");
-  const slides = [...gallery.querySelectorAll(".lamp-sheet")];
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (!stage || !content || !track || slides.length < 2) return function () {};
-
-  let driven = false;
-  let step = 0;
-  let lead = 0;
-  let frame = null;
-  let measureFrame = null;
-
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  const ease = value => value * value * (3 - 2 * value);
-  const position = index => slides[index].offsetLeft - slides[0].offsetLeft;
-
-  function render() {
-    frame = null;
-    if (!driven) return;
-
-    const rect = gallery.getBoundingClientRect();
-    // Let the description leave the frame before the drawing section appears.
-    const revealDistance = Math.max(1, window.innerHeight * .45);
-    const entry = ease(clamp((revealDistance - rect.top) / revealDistance, 0, 1));
-
-    content.style.opacity = String(entry);
-    content.style.transform = "translate3d(0," + ((1 - entry) * 42) + "px,0)";
-
-    const progress = clamp((-rect.top - lead) / step, 0, slides.length - 1);
-    const index = Math.floor(progress);
-    const next = Math.min(index + 1, slides.length - 1);
-    const phase = ease(clamp((progress - index - .22) / .56, 0, 1));
-    const distance = position(index) + (position(next) - position(index)) * phase;
-    track.style.transform = "translate3d(" + (-distance) + "px,0,0)";
-  }
-
-  function handleScroll() {
-    if (driven && frame === null) frame = requestAnimationFrame(render);
-  }
-
-  function disable() {
-    driven = false;
-    if (frame !== null) cancelAnimationFrame(frame);
-    frame = null;
-    gallery.classList.remove("is-story-driven");
-    gallery.style.removeProperty("--gallery-height");
-    content.style.removeProperty("opacity");
-    content.style.removeProperty("transform");
-    track.style.removeProperty("transform");
-  }
-
-  function measure() {
-    measureFrame = null;
-    if (motion.matches || window.innerHeight < 420 ||
-        !window.CSS?.supports("position", "sticky")) {
-      disable();
-      return;
-    }
-
-    gallery.classList.add("is-story-driven");
-    if (getComputedStyle(stage).position !== "sticky") {
-      disable();
-      return;
-    }
-
-    driven = true;
-    const height = stage.offsetHeight;
-    step = Math.max(260, Math.round(height * .82));
-    lead = Math.round(height * .12);
-    const tail = Math.round(height * .28);
-    gallery.style.setProperty("--gallery-height",
-      (height + lead + step * (slides.length - 1) + tail) + "px");
-    if (frame !== null) cancelAnimationFrame(frame);
-    render();
-  }
-
-  function scheduleMeasure() {
-    if (measureFrame === null) measureFrame = requestAnimationFrame(measure);
-  }
-
-  window.addEventListener("scroll", handleScroll, { passive: true });
-  window.addEventListener("resize", scheduleMeasure);
-  motion.addEventListener?.("change", scheduleMeasure);
-  measure();
-
-  return function cleanupLampSheetGallery() {
-    if (measureFrame !== null) cancelAnimationFrame(measureFrame);
-    window.removeEventListener("scroll", handleScroll);
-    window.removeEventListener("resize", scheduleMeasure);
-    motion.removeEventListener?.("change", scheduleMeasure);
-    disable();
-  };
-}
-
 function initMoroccanLampPage() {
   const page = document.querySelector(".lamp-page");
   if (!page) return function () {};
 
-  const cleanupSheets = initLampSheetGallery(page);
   const media = page.querySelector(".lamp-hero-media");
   const titles = [...page.querySelectorAll(".lamp-crossing-title")];
   const reveals = [...page.querySelectorAll("[data-reveal]")];
@@ -911,20 +811,66 @@ function initMoroccanLampPage() {
   let currentImage = 0;
   let lastFocus = null;
 
+  const sheetImages = [...page.querySelectorAll(".lamp-sheet img")];
+  let preparingSheets = true;
+  let preparationTask = null;
+
+  function prepareSheet(index) {
+    if (!preparingSheets || index >= sheetImages.length) return;
+    const image = sheetImages[index];
+    if (!image.decode) return;
+    image.decode().catch(() => {}).then(() => {
+      if (!preparingSheets || index + 1 >= sheetImages.length) return;
+      const next = () => {
+        preparationTask = null;
+        prepareSheet(index + 1);
+      };
+      if ("requestIdleCallback" in window) {
+        preparationTask = { idle: true, id: requestIdleCallback(next, { timeout: 2000 }) };
+      } else {
+        preparationTask = { idle: false, id: setTimeout(next, 300) };
+      }
+    });
+  }
+
+  prepareSheet(0);
+
+  let trackingTitles = false;
+  let heroObserver = null;
+
   function updateTitles() {
     frame = null;
     const bottom = media.getBoundingClientRect().bottom;
-    titles.forEach(title => {
-      const rect = title.getBoundingClientRect();
+    const titleRects = titles.map(title => title.getBoundingClientRect());
+    titles.forEach((title, index) => {
+      const rect = titleRects[index];
       const split = rect.height
         ? Math.max(0, Math.min(1, (bottom - rect.top) / rect.height))
         : 0;
-      title.style.setProperty("--split", (split * 100) + "%");
+      const value = (split * 100).toFixed(1) + "%";
+      if (title.style.getPropertyValue("--split") !== value) {
+        title.style.setProperty("--split", value);
+      }
     });
   }
 
   function handleScroll() {
-    if (frame === null) frame = requestAnimationFrame(updateTitles);
+    if (trackingTitles && frame === null) frame = requestAnimationFrame(updateTitles);
+  }
+
+  function setTitleTracking(active) {
+    if (active === trackingTitles) return;
+    trackingTitles = active;
+    if (active) {
+      window.addEventListener("scroll", handleScroll, { passive: true });
+      window.addEventListener("resize", handleScroll);
+      handleScroll();
+    } else {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+    }
   }
 
   function updateVideo(video) {
@@ -1018,12 +964,23 @@ function initMoroccanLampPage() {
   dialog.addEventListener("keydown", handleKeys);
   dialog.addEventListener("close", restoreFocus);
   motion.addEventListener?.("change", handleMotion);
-  window.addEventListener("scroll", handleScroll, { passive: true });
-  window.addEventListener("resize", handleScroll);
+  const hero = page.querySelector(".lamp-hero-scroll");
+  if ("IntersectionObserver" in window && hero) {
+    heroObserver = new IntersectionObserver(entries => {
+      setTitleTracking(entries[0].isIntersecting);
+    });
+    heroObserver.observe(hero);
+  } else {
+    setTitleTracking(true);
+  }
   updateTitles();
 
   return function cleanupMoroccanLampPage() {
-    cleanupSheets();
+    preparingSheets = false;
+    if (preparationTask) {
+      if (preparationTask.idle) cancelIdleCallback(preparationTask.id);
+      else clearTimeout(preparationTask.id);
+    }
     if (frame !== null) cancelAnimationFrame(frame);
     if (revealObserver) revealObserver.disconnect();
     if (videoObserver) videoObserver.disconnect();
@@ -1037,8 +994,8 @@ function initMoroccanLampPage() {
     dialog.removeEventListener("keydown", handleKeys);
     dialog.removeEventListener("close", restoreFocus);
     motion.removeEventListener?.("change", handleMotion);
-    window.removeEventListener("scroll", handleScroll);
-    window.removeEventListener("resize", handleScroll);
+    if (heroObserver) heroObserver.disconnect();
+    setTitleTracking(false);
   };
 }
 
