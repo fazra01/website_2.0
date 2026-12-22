@@ -348,8 +348,8 @@
 
         /* Paul Tazewell should carry less visual weight than the other previews. */
         .preview-card[data-preview="tazewell"] img {
-        max-width: 74%;
-        max-height: 74%;
+        max-width: 100%;
+        max-height: 100;
         }
         .preview-card[data-preview="adam"] img {
         max-width: 78%;
