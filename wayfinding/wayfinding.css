@@ -53,7 +53,6 @@ body {overflow-x:hidden}
 .wayfinding-page .model-tools span {display:flex;align-items:center;gap:10px}
 .wayfinding-page .model-tools svg {height:24px;width:32px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round}
 .wayfinding-page .reset {display:none}
-.wayfinding-page .moved .reset {display:inline-flex}
 .wayfinding-page .location {position:relative;height:0;text-align:right;padding:0 var(--page-x);font-size:clamp(42px,4.5vw,72px);line-height:0;white-space:nowrap}
 /* Fieldwork */
 .wayfinding-page .intro {padding:24vh var(--page-x) 8vh;display:grid;grid-template-columns:24vw minmax(0,1fr);gap:8vw;align-items:start}
