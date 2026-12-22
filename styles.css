@@ -1,3 +1,29 @@
+@font-face { font-family: "Motion Bebas"; src: url("fonts/name-motion/bebas-neue.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Caveat"; src: url("fonts/name-motion/caveat.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Barlow Condensed"; src: url("fonts/name-motion/barlow-condensed-bold.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Lora Italic"; src: url("fonts/name-motion/lora-italic.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Space Grotesk"; src: url("fonts/name-motion/space-grotesk.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Montserrat Bold"; src: url("fonts/name-motion/montserrat-bold.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Reem Kufi"; src: url("fonts/name-motion/reem-kufi.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion DejaVu Mono"; src: url("fonts/name-motion/dejavu-mono.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion DejaVu Sans"; src: url("fonts/name-motion/dejavu-sans.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Amiri Bold"; src: url("fonts/name-motion/amiri-bold.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Scheherazade Bold"; src: url("fonts/name-motion/scheherazade-bold.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Naskh Bold"; src: url("fonts/name-motion/naskh-bold.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+
+@font-face { font-family: "Motion Cormorant"; src: url("fonts/name-motion/cormorant.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Playfair"; src: url("fonts/name-motion/playfair.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Sans"; src: url("fonts/name-motion/dm-sans.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Mono"; src: url("fonts/name-motion/dm-mono.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Fraunces"; src: url("fonts/name-motion/fraunces.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Bodoni"; src: url("fonts/name-motion/bodoni.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Amiri"; src: url("fonts/name-motion/amiri.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Kufi"; src: url("fonts/name-motion/kufi.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Scheherazade"; src: url("fonts/name-motion/scheherazade.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Nastaliq"; src: url("fonts/name-motion/nastaliq.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Arabic Sans"; src: url("fonts/name-motion/arabic-sans.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Motion Naskh"; src: url("fonts/name-motion/naskh.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+
     @view-transition {
     navigation: auto;
     }
@@ -401,18 +427,20 @@
             opacity .2s ease;
         }
 
-        .identity-button:hover {
-        background: transparent;
-        transform: scale(1.015);
-        }
-
-        /* No browser rectangle; keyboard users still get a subtle cue. */
-        .identity-button:focus {
-        outline: none;
-        }
-
+        /* Keep keyboard focus visible without underlining the name. */
         .identity-button:focus-visible {
-        outline: none;
+          outline: 1px solid currentColor;
+          outline-offset: 12px;
+        }
+
+        /* Both scripts occupy the same space. Only opacity changes. */
+        .identity-name {
+          grid-area: 1 / 1;
+          display: block;
+          opacity: 0;
+          white-space: nowrap;
+          pointer-events: none;
+          transition: opacity .42s ease;
         }
 
         .identity-name.ar {
@@ -420,10 +448,8 @@
         direction: rtl;
         }
 
-        .stage.lang-en .identity-name.en { display: block; }
-        .stage.lang-en .identity-name.ar { display: none; }
-        .stage.lang-ar .identity-name.en { display: none; }
-        .stage.lang-ar .identity-name.ar { display: block; }
+        .stage.lang-en .identity-name.en,
+        .stage.lang-ar .identity-name.ar { opacity: 1; }
 
         /*
         Name contrast:
@@ -530,21 +556,92 @@
 
         /* In Fadi mode, the center name follows the vertical language state:
         TOP = English, BOTTOM = Arabic */
-        .stage.info-mode.info-en .identity-name.en {
-        display: block !important;
+        .stage.info-mode.info-en .identity-name.en,
+        .stage.info-mode.info-ar .identity-name.ar { opacity: 1 !important; }
+        .stage.info-mode.info-en .identity-name.ar,
+        .stage.info-mode.info-ar .identity-name.en { opacity: 0 !important; }
+
+        /* The animated names sit over the stable, original site names. */
+        .identity-motion {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          transform: translate(-50%, -50%);
+          display: grid;
+          place-items: center;
+          width: max-content;
+          visibility: hidden;
+          pointer-events: auto;
+          white-space: nowrap;
+        }
+        .identity-motion-frame {
+          grid-area: 1 / 1;
+          opacity: 0;
+          line-height: 1.35;
+          transition: none;
+        }
+        .stage.name-motion-ending .identity-motion-frame {
+          transition: opacity .2s ease;
+        }
+        .identity-motion-frame[data-script="ar"] {
+          direction: rtl;
+          line-height: 1.5;
+        }
+        .identity-motion-frame.is-visible { opacity: 1; }
+        .stage.name-motion-on .identity-name { opacity: 0 !important; }
+        .stage.name-motion-on .identity-motion,
+        .stage.name-motion-settling .identity-motion { visibility: visible; }
+        .stage.name-motion-settling .identity-motion-frame {
+          opacity: 0 !important;
+          transition: opacity .42s ease;
         }
 
-        .stage.info-mode.info-en .identity-name.ar {
-        display: none !important;
+        /* A second line uses the same stretch and retract timing as .axis-line.
+           Its mask leaves space around text as it passes through the page. */
+        .name-connection {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          z-index: 5;
+          visibility: hidden;
+          color: var(--ink);
+          pointer-events: none;
+          overflow: hidden;
         }
-
-        .stage.info-mode.info-ar .identity-name.en {
-        display: none !important;
+        .name-connection.is-visible { visibility: visible; }
+        .name-connection-stretch {
+          transform-box: fill-box;
+          transform-origin: left center;
+          transform: scaleX(0);
+          transition: transform .7s var(--ease);
         }
-
-        .stage.info-mode.info-ar .identity-name.ar {
-        display: block !important;
+        .name-connection.is-hiding .name-connection-stretch {
+          transform-origin: right center;
         }
+        .name-connection.is-drawn .name-connection-stretch {
+          transform: scaleX(1);
+        }
+        .name-connection-line,
+        .name-connection-head {
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 1;
+        }
+        .name-motion-control {
+          position: absolute;
+          z-index: 41;
+          bottom: clamp(8px, 1.5vh, 18px);
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 4px 8px;
+          font: 12px/1.3 Arial, sans-serif;
+          color: #55574f;
+          text-decoration: underline;
+          text-underline-offset: 3px;
+          cursor: pointer;
+        }
+        .name-motion-control[hidden] { display: none; }
 
         /* =====================================
         MOBILE
@@ -601,3 +698,27 @@
         }
 
         }
+        @media (max-width: 760px) {
+          /* The original layout hides the translation line on mobile. */
+          .name-connection { display: none; }
+          .name-motion-control { position: fixed; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          *, *::before, *::after {
+            animation-duration: .01ms !important;
+            transition-duration: .01ms !important;
+            scroll-behavior: auto !important;
+          }
+        }
+
+/* The last accent uses the site typeface before fading into the name. */
+.identity-motion-final { line-height: inherit; }
+.identity-motion-final[data-script="ar"] { line-height: inherit; }
+/* Personal mode must also wait for the name crossfade to finish. */
+.stage.name-motion-on.info-mode .identity-button .identity-name {
+  opacity: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .axis-line, .name-connection-stretch { transition: none !important; }
+}

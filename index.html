@@ -7,159 +7,119 @@
   <link rel="stylesheet" href="transitions.css">
   <title>Fadi Azra — Portfolio Prototype v2</title>
 </head>
-
 <body>
   <div id="swup" class="transition-fade">
-  <main class="stage lang-en" id="stage">
-
-    <!-- ART -->
-    <div class="axis-row top">
-      <button class="axis-label en" data-side="en">art</button>
-      <div class="axis-line"></div>
-      <button class="axis-label ar" data-side="ar">فن</button>
-    </div>
-
-    <!-- PROJECTS -->
-    <section class="projects" aria-label="Selected projects">
-
-      <div class="project-row" data-project="memory">
-        <button class="project en">memory in derealization</button>
-        <span></span>
-        <button class="project ar">الذاكرة في حالة تبدد الواقع</button>
+    <main class="stage lang-en" id="stage">
+      <!-- ART -->
+      <div class="axis-row top">
+        <button class="axis-label en" data-side="en" type="button">art</button>
+        <div class="axis-line" aria-hidden="true"></div>
+        <button class="axis-label ar" data-side="ar" type="button" lang="ar">فن</button>
       </div>
 
-      <div class="project-row" data-project="adam">
-        <button class="project en">adam</button>
-        <span></span>
-        <button class="project ar">آدم</button>
+      <!-- PROJECTS -->
+      <section class="projects" aria-label="Selected projects">
+        <div class="project-row" data-project="memory">
+          <button class="project en" type="button">memory in derealization</button>
+          <span></span>
+          <button class="project ar" type="button" lang="ar">الذاكرة في حالة تبدد الواقع</button>
+        </div>
+        <div class="project-row" data-project="adam">
+          <button class="project en" type="button">adam</button>
+          <span></span>
+          <button class="project ar" type="button" lang="ar">آدم</button>
+        </div>
+        <div class="project-row" data-project="tazewell">
+          <button class="project en" type="button">the costumes of paul tazewell renderings</button>
+          <span></span>
+          <button class="project ar" type="button" lang="ar">تصييرات ثلاثية الأبعاد لمعرض تصاميم بول تازويل</button>
+        </div>
+        <div class="project-row" data-project="wayfinding">
+          <button class="project en" type="button">wayfinding system design</button>
+          <span></span>
+          <button class="project ar" type="button" lang="ar">تصميم نظام إرشاد وتنقّل</button>
+        </div>
+        <div class="project-row" data-project="cad">
+          <button class="project en" type="button">3ds Max &amp; AutoCAD</button>
+          <span></span>
+          <button class="project ar" type="button">3ds Max و AutoCAD</button>
+        </div>
+      </section>
+
+      <!-- CENTER PREVIEWS -->
+      <div class="center" aria-hidden="true">
+        <div class="preview" id="preview">
+          <div class="preview-card has-media" data-preview="memory" data-name-color="light">
+            <img src="images/painting9.jpeg" alt="Memory in Derealization preview" />
+          </div>
+          <div class="preview-card has-media" data-preview="adam" data-name-color="light">
+            <img src="images/adam.png" alt="Adam preview" />
+          </div>
+          <div class="preview-card has-media" data-preview="tazewell" data-name-color="light">
+            <img src="images/the_costumes_of_paul_tazewell.jpg" alt="The Costumes of Paul Tazewell renderings preview" />
+          </div>
+          <div class="preview-card has-media" data-preview="wayfinding" data-name-color="light">
+            <img src="images/wayfinding_system_design.png" alt="Wayfinding System Design preview" />
+          </div>
+          <div class="preview-card has-media video-card" data-preview="cad" data-name-color="light">
+            <video id="lampVideo" muted loop playsinline preload="metadata">
+              <source src="video/lamp360.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="preview-card has-media info-preview" data-preview="contact" data-name-color="light">
+            <img src="images/contact.png" alt="Contact preview" />
+          </div>
+          <div class="preview-card has-media info-preview" data-preview="about" data-name-color="light">
+            <img src="images/about.jpeg" alt="About preview" />
+          </div>
+          <div class="preview-card has-media info-preview" data-preview="artist-statement" data-name-color="light">
+            <img src="images/artist_statement.png" alt="Artist Statement preview" />
+          </div>
+        </div>
       </div>
 
-      <div class="project-row" data-project="tazewell">
-        <button class="project en">the costumes of paul tazewell renderings</button>
-        <span></span>
-        <button class="project ar">تصييرات ثلاثية الأبعاد لمعرض تصاميم بول تازويل</button>
+      <!-- NAME ALWAYS SITS ABOVE PREVIEW -->
+      <div class="identity">
+        <button class="identity-button" id="identityButton" type="button"
+                aria-label="Fadi Azra, personal links" aria-expanded="false"
+                title="Open personal links">
+          <span class="identity-name en" aria-hidden="true">Fadi Azra</span>
+          <span class="identity-name ar" lang="ar" aria-hidden="true">فادي عذرا</span>
+          <span class="identity-motion" aria-hidden="true">
+            <span class="identity-motion-frame"></span>
+            <span class="identity-motion-frame"></span>
+            <span class="identity-motion-frame identity-motion-final"></span>
+          </span>
+        </button>
       </div>
 
-      <div class="project-row" data-project="wayfinding">
-        <button class="project en">wayfinding system design</button>
-        <span></span>
-        <button class="project ar">تصميم نظام إرشاد وتنقّل</button>
+      <!-- PERSONAL LINKS -->
+      <nav class="info-nav top en" aria-label="Personal navigation in English">
+        <a class="info-link" href="contact.html" data-info="contact">contact</a>
+        <a class="info-link" href="artist-statement.html" data-info="artist-statement">artist statement</a>
+        <a class="info-link" href="about.html" data-info="about">about</a>
+      </nav>
+      <nav class="info-nav bottom ar" aria-label="Personal navigation in Arabic" lang="ar">
+        <a class="info-link" href="contact.html" data-info="contact">تواصل</a>
+        <a class="info-link" href="artist-statement.html" data-info="artist-statement">بيان الفنان</a>
+        <a class="info-link" href="about.html" data-info="about">عنّي</a>
+      </nav>
+
+      <!-- ENGINEERING -->
+      <div class="axis-row bottom">
+        <button class="axis-label en" data-side="en" type="button">engineering</button>
+        <div class="axis-line" aria-hidden="true"></div>
+        <button class="axis-label ar" data-side="ar" type="button" lang="ar">هندسة</button>
       </div>
 
-      <div class="project-row" data-project="cad">
-        <button class="project en">3ds Max &amp; AutoCAD</button>
-        <span></span>
-        <button class="project ar">3ds Max و AutoCAD</button>
-      </div>
-
-    </section>
-
-    <!-- CENTER PREVIEWS -->
-    <div class="center" aria-hidden="true">
-      <div class="preview" id="preview">
-
-        <div class="preview-card has-media" data-preview="memory" data-name-color="light">
-          <img
-            src="images/painting9.jpeg"
-            alt="Memory in Derealization preview"
-          />
-        </div>
-
-        <div class="preview-card has-media" data-preview="adam" data-name-color="light">
-          <img
-            src="images/adam.png"
-            alt="Adam preview"
-          />
-        </div>
-
-        <div class="preview-card has-media" data-preview="tazewell" data-name-color="light">
-          <img
-            src="images/the_costumes_of_paul_tazewell.jpg"
-            alt="The Costumes of Paul Tazewell renderings preview"
-          />
-        </div>
-
-        <div class="preview-card has-media" data-preview="wayfinding" data-name-color="light">
-          <!-- SWAP THIS FILE when you choose the final wayfinding thumbnail.
-               Best choice: a wide kiosk/system image, not a single phone screen. -->
-          <img
-            src="images/wayfinding_system_design.png"
-            alt="Wayfinding System Design preview"
-          />
-        </div>
-
-        <div class="preview-card has-media video-card" data-preview="cad" data-name-color="light">
-          <video
-            id="lampVideo"
-            muted
-            loop
-            playsinline
-            preload="metadata"
-          >
-            <source src="video/lamp360.mp4" type="video/mp4" />
-          </video>
-        </div>
-
-        <!-- FADI MODE PREVIEWS -->
-         <div class="preview-card has-media info-preview" data-preview="contact" data-name-color="light">
-          <img
-            src="images/contact.png"
-            alt="Contact preview"
-          />
-        </div>
-        <div class="preview-card has-media info-preview" data-preview="about" data-name-color="light">
-          <img
-            src="images/about.jpeg"
-            alt="About preview"
-          />
-        </div>
-
-        <div class="preview-card has-media info-preview" data-preview="artist-statement" data-name-color="light">
-          <img
-            src="images/artist_statement.png"
-            alt="Artist Statement preview"
-          />
-        </div>
-
-      </div>
-    </div>
-
-    <!-- NAME ALWAYS SITS ABOVE PREVIEW -->
-    <div class="identity">
-      <button class="identity-button" id="identityButton" aria-expanded="false">
-        <span class="identity-name en">Fadi Azra</span>
-        <span class="identity-name ar">فادي عذرا</span>
-      </button>
-    </div>
-
-    <!-- FADI MODE: ENGLISH TOP -->
-    <nav class="info-nav top en" aria-label="Personal navigation in English">
-      <a class="info-link" href="contact.html" data-info="contact">contact</a>
-      <a class="info-link" href="artist-statement.html" data-info="artist-statement">artist statement</a>      
-      <a class="info-link" href="about.html" data-info="about">about</a>
-    </nav>
-
-    <!-- FADI MODE: ARABIC BOTTOM -->
-    <nav class="info-nav bottom ar" aria-label="Personal navigation in Arabic">
-      <a class="info-link" href="contact.html" data-info="contact">تواصل</a>
-      <a class="info-link" href="artist-statement.html" data-info="artist-statement">بيان الفنان</a>
-      <a class="info-link" href="about.html" data-info="about">عنّي</a>
-    </nav>
-
-    <!-- ENGINEERING -->
-    <div class="axis-row bottom">
-      <button class="axis-label en" data-side="en">engineering</button>
-      <div class="axis-line"></div>
-      <button class="axis-label ar" data-side="ar">هندسة</button>
-    </div>
-</main>
-</div>
+      <button class="name-motion-control" id="nameMotionControl" type="button">Pause motion</button>
+    </main>
+  </div>
   <script src="https://unpkg.com/swup@4"></script>
-<script src="https://unpkg.com/@swup/head-plugin@2"></script>
-
-<script src="home.js"></script>
-<script src="artist-statement.js"></script>
-<script src="adam.js"></script>
-<script src="swup-init.js"></script>
+  <script src="https://unpkg.com/@swup/head-plugin@2"></script>
+  <script src="home.js"></script>
+  <script src="artist-statement.js"></script>
+  <script src="adam.js"></script>
+  <script src="swup-init.js"></script>
 </body>
 </html>
