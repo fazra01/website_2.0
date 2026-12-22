@@ -6,3 +6,9 @@ html.is-changing .transition-fade {
 html.is-animating .transition-fade {
   opacity: 0;
 }
+
+/* Let Swup own desktop fades. The two native opt-ins in the homepage and
+   statement styles otherwise start an extra transition on full page loads. */
+@media (min-width: 761px) {
+  @view-transition { navigation: none; }
+}

@@ -1,0 +1,172 @@
+/* Shared portfolio styles. Page-specific grids, motion, artwork, and display
+   titles stay in their own stylesheets. */
+:root {
+  --portfolio-serif: "Times New Roman", Times, serif;
+  --portfolio-nav: Georgia, "Times New Roman", serif;
+  --portfolio-ar: "Geeza Pro", "Noto Naskh Arabic", Arial, sans-serif;
+  --portfolio-ink: #111;
+  --portfolio-paper: #f7f7f3;
+  --portfolio-edge: clamp(28px, 4vw, 64px);
+  --portfolio-gutter: 7vw;
+  --portfolio-caption: clamp(16px, 1.1vw, 19px);
+  --portfolio-caption-gap: clamp(8px, 1vw, 16px);
+  --portfolio-note: clamp(14px, .95vw, 16px);
+  --portfolio-fact: clamp(15px, 1vw, 17px);
+  --portfolio-copy: clamp(17px, 1.25vw, 21px);
+  --portfolio-intro: clamp(17px, 1.2vw, 20px);
+  --portfolio-body: clamp(19px, 1.35vw, 23px);
+}
+
+@media (min-width: 761px) {
+  body {
+    color: var(--portfolio-ink);
+    background-color: var(--portfolio-paper);
+    font-family: var(--portfolio-serif);
+  }
+  #stage { font-family: var(--portfolio-nav); }
+  /* Keep keyboard focus visible without drawing a box over the image. */
+  #stage .identity-button:focus-visible,
+  body #fadi-site-home-link:focus-visible {
+    outline: none !important;
+  }
+  #stage .identity-button:focus-visible::after,
+  body #fadi-site-home-link:focus-visible::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 8px;
+    background-color: #c14b32;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  #stage .projects { inset-inline: var(--portfolio-edge); }
+  #stage .axis-row, #stage .info-nav { inset-inline: var(--portfolio-edge); }
+
+  /* The two brand names in the Arabic label stay in the Latin typeface. */
+  #stage .project.ar bdi { font-family: var(--portfolio-nav); }
+  .lamp-title-ar bdi { font-family: var(--portfolio-serif); }
+  .lamp-title-ar bdi, #stage .project.ar bdi { vertical-align: top; }
+  .lamp-title-ar > span { white-space: nowrap; }
+  :is(.about-page, .paintings-page, .adam-page, .lamp-page, #stage) [lang="ar"]:not(.identity-motion-frame),
+  .title-ar, .statement-name .switch-ar, .lyric-hover-target {
+    font-family: var(--portfolio-ar);
+  }
+
+  /* Swup may append a page stylesheet after this file during navigation.
+     Scope common sizes to #swup so both entry paths use the same rules. */
+  #swup .adam-page, #swup .lamp-page, #swup .wayfinding-page, #swup .tazewell-page {
+    --page-x: var(--portfolio-gutter);
+    --copy-size: var(--portfolio-copy);
+    --caption: var(--portfolio-caption);
+    --body: var(--portfolio-body);
+  }
+
+  /* Captions use the same face and size, including the test clip and detail sheets. */
+  #swup .about-origin figcaption, #swup .adam-page figcaption, #swup .adam-test-film > p,
+  #swup .lamp-page figcaption, #swup .tazewell-page figcaption, #swup .wayfinding-page figcaption,
+  #swup .wayfinding-page .route-frame p, #swup .painting-meta, #swup .lamp-lightbox-bar {
+    font-size: var(--portfolio-caption);
+    line-height: 1.3;
+    color: var(--portfolio-ink);
+  }
+
+  #swup .tz-scene figcaption, #swup .tz-study-final figcaption, #swup .about-origin figcaption,
+  #swup .adam-passports figcaption,
+  #swup .wayfinding-page .editor figcaption, #swup .wayfinding-page .screens figcaption {
+    margin-top: var(--portfolio-caption-gap);
+  }
+
+  /* The drawing sheets share a pinned stage. Keep the caption row at
+     the original height so that the sheet edges never move. */
+  #swup .lamp-page figcaption {
+    margin-top: calc(.9 * var(--small-size));
+    line-height: calc(1.3 * var(--small-size));
+  }
+
+  #swup .adam-top-synopsis-grid .adam-kicker, #swup .lamp-kicker, #swup .tz-callout {
+    font-size: var(--portfolio-note);
+  }
+  #swup .adam-facts, #swup .lamp-facts { font-size: var(--portfolio-fact); }
+  /* Keep the original line boxes and spacing in the pinned lamp description. */
+  #swup .lamp-kicker {
+    line-height: calc(1.45 * var(--small-size));
+    margin-bottom: var(--small-size) !important;
+  }
+  #swup .lamp-facts {
+    line-height: calc(1.4 * var(--small-size));
+    margin-top: calc(1.8 * var(--small-size));
+  }
+  /* Reuse the space below the last still for its larger caption. */
+  #swup .adam-passports {
+    font-size: var(--small-size);
+    padding-bottom: calc(4.2vh + 1lh - var(--portfolio-caption-gap) - 1.3 * var(--portfolio-caption));
+  }
+  #swup .adam-top-synopsis-grid, #swup .lamp-synopsis-grid { font-size: clamp(17px, 1.15vw, 19px); }
+  #swup .tz-intro-copy, #swup .wayfinding-page .intro-copy {
+    font-size: var(--portfolio-intro);
+    line-height: 1.4;
+  }
+  #swup .tz-intro-role, #swup .wayfinding-page .role {
+    font-size: var(--portfolio-caption);
+    font-style: italic;
+    line-height: 1.3;
+  }
+  #swup .tz-intro-year, #swup .wayfinding-page .year { font-size: var(--portfolio-body); line-height: 1.2; }
+  #swup .tz-process-copy, #swup .tz-reflection, #swup .wayfinding-page .copy, #swup .wayfinding-page .observations,
+  #swup .wayfinding-page .route-story { font-size: var(--portfolio-body); line-height: 1.5; }
+
+  /* The two profile pages use matching two-column layouts. */
+  #swup .about-sticky-title { align-items: center; }
+  #swup .about-name, #swup .statement-heading .statement-name { font-size: clamp(28px, 3vw, 48px); }
+  #swup .about-grid, #swup .statement-grid {
+    grid-template-columns: 30vw minmax(0, 53vw);
+    column-gap: 2vw;
+  }
+  #swup .contact-form label, #swup .contact-form input, #swup .contact-form textarea, #swup .contact-form button {
+    font-family: var(--portfolio-serif);
+    font-size: 17px;
+  }
+  #swup .contact-form label { line-height: 19.2px; }
+  #swup .contact-links a { font-size: clamp(18px, 1.25vw, 21px); line-height: calc(1.3 * var(--portfolio-copy)); }
+
+  /* Align the bilingual titles with the fixed home link at all heights. */
+  #swup .series-heading {
+    inset-inline: 4.5vw;
+    top: calc(max(36px, env(safe-area-inset-top, 0px)) + 19px);
+    transform: translateY(-50%);
+  }
+}
+
+/* The resting home link crosses a dark photograph on these openings.
+   Match the image edge while preserving the colored name animation. */
+@property --portfolio-photo-edge {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@keyframes portfolio-name-contrast {
+  from { --portfolio-photo-edge: 100%; }
+  to { --portfolio-photo-edge: 0%; }
+}
+@supports (animation-timeline: scroll(root)) and (background-clip: text) {
+  @media (min-width: 761px) {
+    body:has(.about-page, .tazewell-page, .adam-page) #fadi-site-home-link > .fadi-link-base {
+      /* Paint each letter once so white cannot show through dark edges. */
+      color: transparent !important;
+      background-image: conic-gradient(at 50% var(--portfolio-photo-edge, 0%),
+        #fff 90deg, #111 90deg) !important;
+      background-clip: text !important;
+      animation: portfolio-name-contrast linear both !important;
+      animation-timeline: scroll(root) !important;
+      animation-range: calc(100vh - 74px) calc(100vh - 36px) !important;
+    }
+    body:has(.adam-page) #fadi-site-home-link > .fadi-link-base {
+      background-image: linear-gradient(#fff var(--portfolio-photo-edge, 0%),
+        #111 var(--portfolio-photo-edge, 0%)) !important;
+    }
+  }
+}

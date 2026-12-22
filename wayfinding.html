@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wayfinding System Design — Fadi Azra</title>
-  <meta name="description" content="How one visitor’s trip through Chicago’s Griffin Museum of Science and Industry led me from field research to a kiosk, a mobile guide and a map editor.">
+  <meta name="description" content="How one visitor’s trip through Chicago’s Griffin Museum of Science and Industry led me from field research to a kiosk, a mobile guide, and a map editor.">
   <link rel="stylesheet" href="wayfinding/wayfinding.css">
+  <link rel="stylesheet" href="typography.css">
   <link rel="stylesheet" href="transitions.css">
 </head>
 <body>
@@ -29,8 +30,7 @@
   <a class="skip" href="#research" data-no-swup>Skip to research</a>
   <section class="hero" aria-labelledby="title">
     <div class="opening">
-      <h1 id="title">Wayfinding<br><em>System Design</em></h1>
-      <p class="deck">A kiosk and mobile guide for the Griffin Museum of Science and Industry.</p>
+      <h1 id="title">Wayfinding<br>System Design</h1>
     </div>
     <div class="model">
       <div class="drawing">
@@ -49,6 +49,9 @@
     <p class="year" data-reveal>Summer 2026</p>
     <div>
       <p class="role" data-reveal>Design &amp; Creative Services Internship</p>
+      <p class="title" data-reveal>
+        A kiosk and mobile guide for the Griffin Museum of Science and Industry.
+      </p>
       <div class="intro-copy" data-reveal>
         <p>I spent the summer figuring out how to help people find their way around four floors of exhibits. I started by walking through the museum with a visitor and paying attention to where she stopped.</p>
         <p>By a staircase, she scanned a sign for the name of an exhibit she wanted to see. It wasn’t there. The sign only listed what was nearby, and the exhibit was one floor down.</p>
@@ -91,7 +94,7 @@
       <article data-reveal>
         <h2>Literature review, p. 13</h2>
         <p>One thing that stood out to me in the research was how easy it is to lose your sense of direction between floors. You step out of the elevator on the right floor and still have no idea which way to turn.</p>
-        <p>I started using exhibits as landmarks in the directions. If my phone tells me I’ll pass the entrance to the coal mine exhibit on my right, I can look up and check.</p>
+        <p>I started using exhibits as landmarks in the directions. If my phone tells me I’ll pass the entrance to the Coal Mine exhibit on my right, I can look up and check.</p>
         <a class="paper-link" href="wayfinding/MSI-Wayfinding-Research.pdf" target="_blank" rel="noopener">Read my full research document</a>
       </article>
     </div>
@@ -125,11 +128,11 @@
   <section class="scene cad" aria-label="Understanding the building">
     <div class="stage">
       <div class="copy">
-        <p>At some point I realized I was trying to give people directions through a building I was still figuring out myself.</p>
-        <p>I drew each floor in AutoCAD, stacked the drawings and gave each staircase a color. That helped me see where I’d end up if I took a particular set of stairs.</p>
+        <p>At some point, I realized I was trying to give people directions through a building I was still figuring out myself.</p>
+        <p>I drew each floor in AutoCAD, stacked the drawings, and gave each staircase a color. That helped me see where I’d end up if I took a particular set of stairs.</p>
       </div>
       <figure class="visual drawing-study">
-        <img class="ink" width="1198" height="703" src="wayfinding/images/circulation.png" alt="Early AutoCAD study with museum floors stacked in perspective and vertical connections drawn in yellow, red, purple, green and blue.">
+        <img class="ink" width="1198" height="703" src="wayfinding/images/circulation.png" alt="Early AutoCAD study with museum floors stacked in perspective and vertical connections drawn in yellow, red, purple, green, and blue.">
         <figcaption>How the floors connect <span>My first AutoCAD sketch of the museum</span></figcaption>
       </figure>
     </div>
@@ -182,7 +185,7 @@
       <p>Once I’d done that for all four floors, I linked them through the stairs and elevators. The program could find the shortest route along the paths I’d drawn. If you wanted to avoid stairs, it would only use elevators to change floors.</p>
     </div>
     <figure data-reveal>
-      <button class="enlarge" data-zoom aria-label="Enlarge the map editor"><img src="wayfinding/images/editor.webp" alt="My Find My Way editor with the Lower Level floor plan, editable points, connecting paths and node controls." width="1918" height="997" loading="lazy"></button>
+      <button class="enlarge" data-zoom aria-label="Enlarge the map editor"><img src="wayfinding/images/editor.webp" alt="My Find My Way editor with the Lower Level floor plan, editable points, connecting paths, and node controls." width="1918" height="997" loading="lazy"></button>
       <figcaption>My map editor <span>171 points and 188 connections across four floors</span></figcaption>
     </figure>
   </section>
@@ -208,10 +211,10 @@
   </section>
   <section class="closing copy" data-reveal aria-label="Reflection">
     <p>I presented the working prototype to the museum’s CEO and leadership team. If I could take it back onto the museum floor for a test, I’d start at that same staircase.</p>
-    <p>I’d ask first-time visitors to find the exhibit one floor down. I’d give one group the guide and have the other use the signs. I’d watch where they pause, turn back or ask for help. What I really want to know is whether they can tell which way to turn as soon as they reach the next floor.</p>
+    <p>I’d ask first-time visitors to find the exhibit one floor down. I’d give one group the guide and have the other use the signs. I’d watch where they pause, turn back, or ask for help. What I really want to know is whether they can tell which way to turn as soon as they reach the next floor.</p>
   </section>
   <nav class="next" aria-label="Next project" data-reveal>
-    <a href="tazewell.html"><span>Next project</span>The Paul Tazewell Exhibit</a>
+    <a href="tazewell.html"><span>Next project</span>The Costumes of Paul Tazewell</a>
   </nav>
   <dialog class="viewer" aria-labelledby="image-title">
     <div class="view-tools">
