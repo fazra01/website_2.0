@@ -91,17 +91,8 @@ window.initHomePage = function () {
     }, 700);
   }
 
-  function resetMenus() {
-    cancelCascade();
-    clearPreview();
-    stage.classList.remove("revealed", "collapsing", "info-mode", "info-en", "info-ar", "lang-ar");
-    stage.classList.add("lang-en");
-    identity.setAttribute("aria-expanded", "false");
-    arrows.reset();
-  }
-
   const arrows = createHomeAxisArrows(stage, identity);
-  const motion = createHomeNameMotion(stage, identity, resetMenus, arrows.refresh);
+  const motion = createHomeNameMotion(stage, identity);
 
   stage.querySelectorAll(".axis-label").forEach(label => {
     listen(label, "click", event => {
@@ -262,12 +253,18 @@ function createHomeAxisArrows(stage, identity) {
     return svg;
   }
 
-  function rectUnion(rects) {
+  // Keep the arrow aimed at a fixed area while the name changes fonts.
+  // These dimensions cover the widest and tallest fonts in the sequence.
+  function getNameClearance() {
+    const button = identity.getBoundingClientRect();
+    const fontSize = parseFloat(getComputedStyle(identity).fontSize) || 32;
+    const cx = (button.left + button.right) / 2;
+    const cy = (button.top + button.bottom) / 2;
+    const halfWidth = Math.max(button.width / 2, fontSize * 2.9);
+    const halfHeight = Math.max(button.height / 2, fontSize * 1.075);
     return {
-      left: Math.min(...rects.map(r => r.left)),
-      right: Math.max(...rects.map(r => r.right)),
-      top: Math.min(...rects.map(r => r.top)),
-      bottom: Math.max(...rects.map(r => r.bottom))
+      left: cx - halfWidth, right: cx + halfWidth,
+      top: cy - halfHeight, bottom: cy + halfHeight
     };
   }
 
@@ -290,12 +287,7 @@ function createHomeAxisArrows(stage, identity) {
     item.background.setAttribute("width", String(root.width));
     item.background.setAttribute("height", String(root.height));
 
-    const nameRects = [identity.getBoundingClientRect()];
-    identity.querySelectorAll(".identity-motion-frame.is-visible").forEach(el => {
-      const r = visibleRect(el);
-      if (r) nameRects.push(r);
-    });
-    const name = rectUnion(nameRects);
+    const name = getNameClearance();
     const cx = (name.left + name.right) / 2;
     const cy = (name.top + name.bottom) / 2;
     const rtl = item.label.classList.contains("ar");
@@ -323,9 +315,9 @@ function createHomeAxisArrows(stage, identity) {
     item.head.setAttribute("d",
       "M " + (length - 5) + " -5 L " + length + " 0 L " + (length - 5) + " 5");
 
-    // Knock out the line behind labels and the name, including moving text.
+    // Leave a fixed gap around the name and separate gaps around other text.
     const cutouts = Array.from(stage.querySelectorAll(
-      ".axis-label, .project, .identity-button, .identity-motion-frame.is-visible, .info-link, .name-motion-control"
+      ".axis-label, .project, .info-link"
     )).map(el => ({ el, rect: visibleRect(el) })).filter(item => item.rect);
     const holes = cutouts.map(({ el, rect: r }) => {
       const pad = el.classList.contains("project") ? 14 : 7;
@@ -336,7 +328,12 @@ function createHomeAxisArrows(stage, identity) {
       hole.setAttribute("height", String(r.height + pad * 2));
       return hole;
     });
-    item.holes.replaceChildren(...holes);
+    const nameHole = document.createElementNS(ns, "rect");
+    nameHole.setAttribute("x", String(name.left - root.left - 7));
+    nameHole.setAttribute("y", String(name.top - root.top - 7));
+    nameHole.setAttribute("width", String(name.right - name.left + 14));
+    nameHole.setAttribute("height", String(name.bottom - name.top + 14));
+    item.holes.replaceChildren(...holes, nameHole);
   }
 
   function refresh() {
@@ -435,10 +432,9 @@ function createHomeAxisArrows(stage, identity) {
 
 /* The font sequence cuts directly between frames. The final accent
    crossfades into the original site font when clicked. */
-function createHomeNameMotion(stage, identity, onReplay, onLayoutChange) {
+function createHomeNameMotion(stage, identity) {
   const frames = Array.from(identity.querySelectorAll(".identity-motion-frame:not(.identity-motion-final)"));
   const finalFrame = identity.querySelector(".identity-motion-final");
-  const control = stage.querySelector("#nameMotionControl");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const events = new AbortController();
   const listen = (element, type, handler, options = {}) => {
@@ -461,6 +457,7 @@ function createHomeNameMotion(stage, identity, onReplay, onLayoutChange) {
     ["Motion Sans", "en"], ["Motion Naskh", "ar", 1.22]
   ];
   const colors = ["#19366a", "#9a4433", "#366264", "#01135c", "#677d5b"];
+  const FRAME_MS = 250; // Time between font changes, in milliseconds.
   let state = "loading";
   let index = 0;
   let current = 0;
@@ -514,8 +511,7 @@ function createHomeNameMotion(stage, identity, onReplay, onLayoutChange) {
         frames[next].classList.add("is-visible");
         frames[current].classList.remove("is-visible");
         current = next;
-        onLayoutChange();
-        timer = setTimeout(nextFrame, 420);
+        timer = setTimeout(nextFrame, FRAME_MS);
       });
     });
   }
@@ -526,8 +522,6 @@ function createHomeNameMotion(stage, identity, onReplay, onLayoutChange) {
     stage.classList.remove("name-motion-on", "name-motion-ending", "name-motion-settling");
     frames.forEach(frame => frame.classList.remove("is-visible"));
     finalFrame.classList.remove("is-visible");
-    control.textContent = "Replay motion";
-    onLayoutChange();
   }
 
   function settle(lang) {
@@ -539,20 +533,12 @@ function createHomeNameMotion(stage, identity, onReplay, onLayoutChange) {
       finish();
       return;
     }
-    const wasPlaying = state === "playing";
     state = "settling";
-    control.textContent = "Settling…";
 
     function fadeToSiteName() {
       stage.classList.add("name-motion-settling");
       stage.classList.remove("name-motion-on", "name-motion-ending");
-      onLayoutChange();
       timer = setTimeout(finish, 450);
-    }
-
-    if (!wasPlaying) {
-      fadeToSiteName();
-      return;
     }
 
     // Only the ending crossfades. The looping sequence uses hard cuts.
@@ -568,7 +554,6 @@ function createHomeNameMotion(stage, identity, onReplay, onLayoutChange) {
       if (destroyed || state !== "settling") return;
       finalFrame.classList.add("is-visible");
       frames.forEach(frame => frame.classList.remove("is-visible"));
-      onLayoutChange();
       timer = setTimeout(fadeToSiteName, 230);
     });
   }
@@ -581,7 +566,6 @@ function createHomeNameMotion(stage, identity, onReplay, onLayoutChange) {
     cancelSequence();
     const myGeneration = ++generation;
     state = "loading";
-    control.textContent = "Pause motion";
     if (!fontLoads) {
       fontLoads = document.fonts && document.fonts.load
         ? fonts.map(([font, lang]) => document.fonts.load('32px "' + font + '"', lang === "ar" ? "فادي عذرا" : "Fadi Azra").catch(() => []))
@@ -598,63 +582,32 @@ function createHomeNameMotion(stage, identity, onReplay, onLayoutChange) {
       state = "playing";
       stage.classList.remove("name-motion-ending", "name-motion-settling");
       stage.classList.add("name-motion-on");
-      onLayoutChange();
-      timer = setTimeout(nextFrame, 420);
+      timer = setTimeout(nextFrame, FRAME_MS);
     });
   }
 
   listen(stage, "click", event => {
     const target = event.target.closest("button, a");
-    if (!target || target === control) return;
+    if (!target) return;
     const arabic = target === identity
       ? (stage.classList.contains("info-mode")
           ? stage.classList.contains("info-ar")
-          : (state === "playing" || state === "paused"
+          : (state === "playing"
               ? frames[current].dataset.script === "ar"
               : stage.classList.contains("lang-ar")))
       : target.matches(".axis-label.ar, .project.ar, .info-nav.ar .info-link");
     settle(arabic ? "ar" : "en");
   }, { capture: true });
 
-  listen(control, "click", event => {
-    event.stopPropagation();
-    if (state === "playing" || state === "loading") {
-      generation++;
-      cancelSequence();
-      state = "paused";
-      control.textContent = "Resume motion";
-    } else if (state === "paused") {
-      // Resume an already visible frame, or start after a pause during loading.
-      if (stage.classList.contains("name-motion-on")) {
-        state = "playing";
-        control.textContent = "Pause motion";
-        timer = setTimeout(nextFrame, 420);
-      } else {
-        start();
-      }
-    } else if (state === "settled") {
-      onReplay();
-      start();
-    }
-  });
-
   listen(reduce, "change", () => {
     if (reduce.matches) {
       generation++;
       finish();
-      control.hidden = true;
-    } else {
-      control.hidden = false;
-      if (state === "settled") control.textContent = "Replay motion";
     }
   });
 
-  if (reduce.matches) {
-    control.hidden = true;
-    finish();
-  } else {
-    start();
-  }
+  if (reduce.matches) finish();
+  else start();
 
   return {
     isBusy: () => state !== "settled",
