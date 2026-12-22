@@ -1119,3 +1119,48 @@ if (document.readyState === "loading") {
   initCurrentPage();
 
 }
+/* Painting gallery mouse scrolling */
+;(() => {
+  let snapTimer;
+  let activeGallery;
+  let originalSnap;
+
+  document.addEventListener("wheel", event => {
+    if (event.ctrlKey || event.shiftKey || !event.cancelable) return;
+    if (!(event.target instanceof Element)) return;
+
+    const gallery = event.target.closest("#paintingsGallery");
+    if (!gallery) return;
+
+    // Keep normal horizontal trackpad scrolling.
+    if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+
+    const unit = event.deltaMode === 1 ? 16 :
+                 event.deltaMode === 2 ? gallery.clientWidth : 1;
+
+    const movement = event.deltaY * unit;
+    const max = gallery.scrollWidth - gallery.clientWidth;
+    const next = Math.max(0, Math.min(max, gallery.scrollLeft + movement));
+
+    if (next === gallery.scrollLeft) return;
+
+    if (activeGallery !== gallery) {
+      if (activeGallery) activeGallery.style.scrollSnapType = originalSnap;
+      activeGallery = gallery;
+      originalSnap = gallery.style.scrollSnapType;
+    }
+
+    // Temporarily disable snapping for smooth wheel movement.
+    gallery.style.scrollSnapType = "none";
+
+    event.preventDefault();
+    event.stopPropagation();
+    gallery.scrollLeft = next;
+
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(() => {
+      gallery.style.scrollSnapType = originalSnap;
+      activeGallery = null;
+    }, 200);
+  }, { passive: false, capture: true });
+})();
