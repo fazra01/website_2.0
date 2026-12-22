@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wayfinding System Design — Fadi Azra</title>
+  <meta name="description" content="How one visitor’s trip through Chicago’s Griffin Museum of Science and Industry led me from field research to a kiosk, a mobile guide and a map editor.">
+  <link rel="stylesheet" href="wayfinding/wayfinding.css">
+  <link rel="stylesheet" href="transitions.css">
+</head>
+<body>
+<div id="swup" class="transition-fade">
+<main class="wayfinding-page">
+  <svg class="symbols" width="0" height="0" aria-hidden="true">
+    <symbol id="rotate-icon" viewBox="0 0 32 24"><ellipse cx="16" cy="13" rx="14" ry="6" stroke-dasharray="52 13" stroke-dashoffset="-19"/><path d="m10 3 5 4-5 4"/></symbol>
+    <!-- The CAD export is an original drawing. Remove only the dark workspace
+         and grid in the browser, keeping the five colored shafts in register. -->
+    <filter id="draft-ink" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="base"/>
+      <feColorMatrix in="base" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.6 0 0 0 -.33" result="red"/>
+      <feColorMatrix in="base" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 1.6 0 0 -.39" result="green"/>
+      <feColorMatrix in="base" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 1.6 0 -.45" result="blue"/>
+      <feComposite in="red" in2="green" operator="over" result="rg"/>
+      <feComposite in="rg" in2="blue" operator="over" result="mask"/>
+      <feColorMatrix in="base" values="1.20 -.63 -.63 0 .06  -.63 1.20 -.63 0 .06  -.63 -.63 1.20 0 .06  0 0 0 1 0" result="ink"/>
+      <feComposite in="ink" in2="mask" operator="in"/>
+    </filter>
+  </svg>
+  <a class="skip" href="#research" data-no-swup>Skip to research</a>
+  <section class="hero" aria-labelledby="title">
+    <img src="wayfinding/images/griffin.svg" alt="Kenneth C. Griffin Museum of Science and Industry" width="295" height="74" class="brand">
+    <div class="opening">
+      <h1 id="title">Wayfinding<br><em>System Design</em></h1>
+      <p class="deck">A kiosk and mobile guide for the Griffin Museum of Science and Industry.</p>
+    </div>
+    <div class="model">
+      <div class="drawing">
+        <canvas tabindex="0" id="museum" aria-label="Schematic model of four museum floors with an illustrative route. Drag horizontally or use the left and right arrow keys to rotate. Home resets the view."></canvas>
+        <button class="level" aria-label="View Entry Hall floor plan">Entry Hall</button>
+        <button class="level" aria-label="View Lower Level floor plan">Lower</button>
+        <button class="level" aria-label="View Main Level floor plan">Main</button>
+        <button class="level" aria-label="View Balcony Level floor plan">Balcony</button>
+      </div>
+      <div class="model-tools"><span><svg aria-hidden="true"><use href="#rotate-icon"/></svg>Drag to rotate</span><button class="reset under">Reset view</button></div>
+    </div>
+  </section>
+  <p class="location">Chicago, IL</p>
+
+  <section class="intro" id="research" aria-label="Field observation">
+    <p class="year" data-reveal>Summer 2026</p>
+    <div>
+      <p class="role" data-reveal>Design &amp; Creative Services Internship</p>
+      <div class="intro-copy" data-reveal>
+        <p>I spent the summer figuring out how to help people find their way around four floors of exhibits. I started by walking through the museum with a visitor and paying attention to where she stopped.</p>
+        <p>By a staircase, she scanned a sign for the name of an exhibit she wanted to see. It wasn’t there. The sign only listed what was nearby, and the exhibit was one floor down.</p>
+        <p>Later, she stopped again on her way out of another exhibit.</p>
+      </div>
+    </div>
+  </section>
+  <figure class="quote" data-reveal>
+    <blockquote>“I have no idea where<br>to go next.”</blockquote>
+    <figcaption>From my field notes</figcaption>
+  </figure>
+
+  <section class="notebook" aria-label="My research notebook">
+    <div class="sheets">
+      <div class="paper-stack">
+        <a href="wayfinding/MSI-Wayfinding-Research.pdf#page=6" target="_blank" rel="noopener" class="sheet" aria-label="Read my observation notes on page 6">
+          <img src="wayfinding/images/notes-6.png" alt="My notes on when the visitor asked for help and how she chose what to see next.">
+          <i style="--x:11.6%;--y:57.15%;--w:27%"></i>
+        </a>
+        <a href="wayfinding/MSI-Wayfinding-Research.pdf#page=7" target="_blank" rel="noopener" class="sheet" aria-label="Read my staff interviews on page 7">
+          <img src="wayfinding/images/notes-7.png" alt="Questions visitors asked at the information desk and at two exhibits.">
+          <i style="--x:17.5%;--y:25.4%;--w:29%"></i><i style="--x:17.5%;--y:83.7%;--w:19.5%"></i>
+        </a>
+        <a href="wayfinding/MSI-Wayfinding-Research.pdf#page=13" target="_blank" rel="noopener" class="sheet current" aria-label="Read my literature review on page 13">
+          <img src="wayfinding/images/notes-13.png" alt="Literature notes on the use of landmarks and orientation after a floor change.">
+          <i style="--x:17.5%;--y:53.2%;--w:71%"></i><i style="--x:17.5%;--y:55.2%;--w:22%"></i>
+        </a>
+      </div>
+    </div>
+    <div class="observations">
+      <article data-reveal>
+        <h2>Visitor observation, p. 6</h2>
+        <p>At the stairs, she knew what she wanted to see. This time, she was still deciding. I kept thinking about that. If I’d put a search bar in front of her right then, what was she supposed to type in?</p>
+      </article>
+      <article data-reveal>
+        <h2>Interviews with museum staff, p. 7</h2>
+        <p>When she got lost, she said, “I’ll just go to the Information Desk.” So I went there too. I asked the people behind the desk and the staff working in the exhibits which questions they heard the most.</p>
+        <p>“How do I get to the parking garage?” became <em>Find My Way</em> on the museum kiosk. “What should I see first?” became <em>Plan My Visit</em>.</p>
+      </article>
+      <article data-reveal>
+        <h2>Literature review, p. 13</h2>
+        <p>One thing that stood out to me in the research was how easy it is to lose your sense of direction between floors. You step out of the elevator on the right floor and still have no idea which way to turn.</p>
+        <p>I started using exhibits as landmarks in the directions. If my phone tells me I’ll pass the entrance to the coal mine exhibit on my right, I can look up and check.</p>
+        <a class="paper-link" href="wayfinding/MSI-Wayfinding-Research.pdf" target="_blank" rel="noopener">Read my full research document</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="flow scene" aria-label="Kiosk decision map">
+    <div class="stage">
+      <div class="copy">
+        <p>When I sketched out the screens for the kiosk, I realized I could skip a question. <em>Where are you starting from?</em></p>
+        <p>The kiosk stays in one spot. If you’re standing in front of it, I already know where to start your route.</p>
+      </div>
+      <figure class="visual tree" id="kiosk-tree">
+        <div class="chart"></div>
+        <figcaption>Kiosk sketch <span>How do you want to spend your visit?</span></figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="flow scene" aria-label="Mobile decision map">
+    <div class="stage">
+      <div class="copy">
+        <p>You scan a QR code at the kiosk and your plan opens on your phone. Now say something across the hall catches your eye and you wander off. Ten minutes later, those directions from the kiosk are useless.</p>
+        <p>My first thought was to ask, <em>Where are you now?</em> But if I’m lost, how am I supposed to answer that? So I tried <em>What can you see?</em> You could pick an exhibit in front of you and start the route there.</p>
+      </div>
+      <figure class="visual tree" id="mobile-tree">
+        <div class="chart"></div>
+        <figcaption>Phone sketch <span>Getting back on track after a detour</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="scene cad" aria-label="Understanding the building">
+    <div class="stage">
+      <div class="copy">
+        <p>At some point I realized I was trying to give people directions through a building I was still figuring out myself.</p>
+        <p>I drew each floor in AutoCAD, stacked the drawings and gave each staircase a color. That helped me see where I’d end up if I took a particular set of stairs.</p>
+      </div>
+      <figure class="visual drawing-study">
+        <img class="ink" width="1198" height="703" src="wayfinding/images/circulation.png" alt="Early AutoCAD study with museum floors stacked in perspective and vertical connections drawn in yellow, red, purple, green and blue.">
+        <figcaption>How the floors connect <span>My first AutoCAD sketch of the museum</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="problem" aria-label="The routing problem">
+    <div class="stage">
+      <div class="route-frame">
+        <svg viewBox="0 0 760 376" role="img" aria-labelledby="route-title route-desc">
+          <title id="route-title">A route between two exhibits across a balcony</title>
+          <desc id="route-desc">A straight line would cross an opening in the floor. The walking route goes around the opening, past another exhibit.</desc>
+          <g fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M700 72 H124 L82 305 H700 M700 255 H245 L258 124 H700" />
+          </g>
+          <g class="plan-labels">
+            <text x="418" y="105">727 Take Flight</text>
+            <text x="425" y="288">Wired to Wear</text>
+            <text x="146" y="177">Wright</text><text x="150" y="198">Flyer</text>
+          </g>
+          <g class="shortcut">
+            <path d="M391 98 L410 281" stroke="#c53418" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+            <path d="M388 178l24 24m0-24l-24 24" stroke="var(--paper)" stroke-width="14"/>
+            <path d="M388 178l24 24m0-24l-24 24" stroke="#c53418" stroke-width="4"/>
+          </g>
+          <path class="walk" d="M391 98 L165 95 L123 237 L112 281 L410 281" fill="none" stroke="var(--orange)" pathLength="1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <g class="turns" fill="var(--paper)" stroke="var(--orange)" stroke-width="3">
+            <circle cx="165" cy="95" r="6"/><circle cx="123" cy="237" r="6"/><circle cx="112" cy="281" r="6"/>
+          </g>
+          <circle cx="391" cy="98" r="9" stroke="var(--paper)" stroke-width="3"/>
+          <circle cx="410" cy="281" r="9" fill="var(--orange)" stroke="var(--paper)" stroke-width="3"/>
+        </svg>
+        <p>Two exhibits on the same floor <span>Walking around the opening</span></p>
+      </div>
+      <div class="route-story">
+        <div class="before">
+          <p>I could draw the route myself. What I couldn’t figure out was how to get a computer to do it without sending someone straight through a wall.</p>
+          <p>Take these two exhibits. They’re right across from each other, but there’s a big opening in the floor between them. You have to walk all the way around.</p>
+        </div>
+        <div class="after">
+          <h2>So I built<br><em>a builder.</em></h2>
+          <p>What if I mapped out where people could walk and let the computer piece those paths together for each trip?</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="editor" aria-label="Building the map editor">
+    <div class="copy" data-reveal>
+      <p>I vibe-coded a map editor. I’d pull up a floor plan, drop a dot at each turn and exhibit entrance, and connect two dots if I could walk straight from one to the other.</p>
+      <p>Once I’d done that for all four floors, I linked them through the stairs and elevators. The program could find the shortest route along the paths I’d drawn. If you wanted to avoid stairs, it would only use elevators to change floors.</p>
+    </div>
+    <figure data-reveal>
+      <button class="enlarge" data-zoom aria-label="Enlarge the map editor"><img src="wayfinding/images/editor.webp" alt="My Find My Way editor with the Lower Level floor plan, editable points, connecting paths and node controls." width="1918" height="997" loading="lazy"></button>
+      <figcaption>My map editor <span>171 points and 188 connections across four floors</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="scene final" aria-label="From kiosk to phone">
+    <div class="stage">
+      <div class="copy">
+        <p>Then I scanned the QR code myself. Some of the exhibits I’d picked on the kiosk were missing from my phone.</p>
+        <p>I’d been using points on the map to keep track of what I’d picked. But one exhibit had two entrances on different floors. That’s two points on my map and one stop on my visit.</p>
+        <p>I gave each exhibit its own ID and used it for all its entrances. Now the phone saves the exhibit once and figures out which entrance is closer when you ask for directions.</p>
+      </div>
+      <div class="visual screens">
+        <figure>
+          <button class="enlarge" data-zoom aria-label="Enlarge the kiosk home screen"><img src="wayfinding/images/kiosk.webp" alt="Kiosk home with Plan My Visit and Find My Way options." width="1774" height="997" loading="lazy"></button>
+          <figcaption><a href="https://fazra01.github.io/msi-wayfinding/Kiosk/index.html" target="_blank" rel="noopener">Open kiosk prototype</a></figcaption>
+        </figure>
+        <figure>
+          <button class="enlarge" data-zoom aria-label="Enlarge the mobile directions screen"><img src="wayfinding/images/phone-directions.webp" alt="Mobile directions to Colleen Moore’s Fairy Castle exhibit with a floor plan and written steps." width="648" height="1277" loading="lazy"></button>
+          <figcaption><a href="https://fazra01.github.io/msi-wayfinding/mobile/index.html" target="_blank" rel="noopener">Open mobile prototype</a></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+  <section class="closing copy" data-reveal aria-label="Reflection">
+    <p>I presented the working prototype to the museum’s CEO and leadership team. If I could take it back onto the museum floor for a test, I’d start at that same staircase.</p>
+    <p>I’d ask first-time visitors to find the exhibit one floor down. I’d give one group the guide and have the other use the signs. I’d watch where they pause, turn back or ask for help. What I really want to know is whether they can tell which way to turn as soon as they reach the next floor.</p>
+  </section>
+  <nav class="next" aria-label="Next project" data-reveal>
+    <a href="tazewell.html"><span>Next project</span>The Paul Tazewell Exhibit</a>
+  </nav>
+  <dialog class="viewer" aria-labelledby="image-title">
+    <div class="view-tools">
+      <p id="image-title"></p>
+      <button class="magnify">Zoom in</button><button class="close">Close ×</button>
+    </div>
+    <div class="pan"><img alt=""></div>
+  </dialog>
+</main>
+</div>
+
+<script src="wayfinding/model.js"></script>
+<script src="wayfinding/flows.js"></script>
+<script src="wayfinding/wayfinding.js"></script>
+<script>
+  // Direct opening also works without the rest of the portfolio.
+  window.initWayfindingPage();
+  if (location.protocol === "file:") {
+    const name = document.createElement("script");
+    name.src = "wayfinding/portfolio.js";
+    document.body.append(name);
+    document.querySelector(".next a").href = "https://fazra01.github.io/website_2.0/tazewell.html";
+  } else {
+    // Load the same Swup stack and fixed home link used by the other projects.
+    for (const src of [
+      "https://unpkg.com/swup@4", "https://unpkg.com/@swup/head-plugin@2",
+      "home.js", "artist-statement.js", "adam.js", "swup-init.js"
+    ]) {
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = false;
+      if (src === "swup-init.js") {
+        script.onload = script.onerror = () => {
+          if (window.__fadiFixedHomeLink) return;
+          const fallback = document.createElement("script");
+          fallback.src = "wayfinding/portfolio.js";
+          document.body.append(fallback);
+        };
+      }
+      document.body.append(script);
+    }
+  }
+</script>
+</body>
+</html>

@@ -139,6 +139,7 @@ window.initHomePage = function () {
     memory: "paintings.html",
     adam: "adam.html",
     tazewell: "tazewell.html",
+    wayfinding: "wayfinding.html",
     cad: "moroccan-lamp.html"
   };
 
@@ -166,7 +167,9 @@ window.initHomePage = function () {
           console.log("Open project:", key);
           return;
         }
-        if (window.swup && typeof window.swup.navigate === "function") {
+        if (key === "wayfinding" && typeof swup !== "undefined" && typeof swup.navigate === "function") {
+          swup.navigate(destination);
+        } else if (window.swup && typeof window.swup.navigate === "function") {
           window.swup.navigate(destination);
         } else {
           window.location.href = destination;

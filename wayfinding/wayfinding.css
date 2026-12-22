@@ -1,0 +1,141 @@
+/* Project typography and motion follow the exhibition page. */
+@view-transition {navigation:auto}
+html.is-changing .transition-fade {transition:opacity .25s ease; opacity:1}
+html.is-animating .transition-fade {opacity:0}
+html,body {margin:0;padding:0;background:#f7f7f3;color:#111;font-family:"Times New Roman",Times,serif}
+body {overflow-x:hidden}
+.wayfinding-page {
+  --page-x:7vw;
+  --copy-size:clamp(17px,1.25vw,21px);
+  --small-size:clamp(13px,.95vw,16px);
+  --caption:clamp(16px,1.1vw,19px);
+  --body:clamp(19px,1.35vw,23px);
+  --paper:#f7f7f3;
+  --orange:#f64e03;
+  width:100%;
+}
+.wayfinding-page * {box-sizing:border-box}
+.wayfinding-page :is(h1,h2,p,figure,blockquote) {margin:0;font-weight:400}
+.wayfinding-page img,.wayfinding-page canvas {display:block;width:100%;height:auto}
+.wayfinding-page :is(button,a) {font:inherit;color:inherit;border:0;padding:0;text-decoration:none;cursor:pointer;background:none}
+.wayfinding-page :focus-visible {outline:1px solid currentColor;outline-offset:5px}
+.wayfinding-page .skip {position:fixed;top:-10em;left:1rem;padding:.75em;background:var(--paper);z-index:20}
+.wayfinding-page .skip:focus {top:1em}
+.wayfinding-page .symbols {position:absolute;overflow:hidden}
+.wayfinding-page .enlarge {display:block;width:100%;cursor:zoom-in}
+.wayfinding-page figcaption,.wayfinding-page .route-frame p {
+  font-size:var(--caption);line-height:1.3;margin-top:clamp(8px,1vw,16px)
+}
+.wayfinding-page figcaption span,.wayfinding-page .route-frame p span {font-style:italic}
+.wayfinding-page figcaption span:before,.wayfinding-page .route-frame p span:before {content:"  —  ";font-style:normal}
+.wayfinding-page.motion [data-reveal] {
+  opacity:0;transform:translateY(28px);
+  transition:opacity .7s ease,transform .9s cubic-bezier(.2,.75,.2,1)
+}
+.wayfinding-page.motion [data-reveal].is-visible {opacity:1;transform:translateY(0)}
+/* Opening. The model leaves first. The title stays in the left column. */
+.wayfinding-page .hero {position:relative;height:118vh;isolation:isolate}
+.wayfinding-page .brand {width:clamp(142px,12.3vw,215px);position:absolute;left:var(--page-x);top:55px;transform:translateY(-50%)}
+.wayfinding-page .opening {
+  position:sticky;top:50vh;height:0;margin-left:var(--page-x);width:max-content;display:flex;
+  flex-direction:column;justify-content:center;align-items:flex-start;pointer-events:none;z-index:1
+}
+.wayfinding-page h1 {font-size:min(6.9vw,13.5vh);letter-spacing:-.062em;line-height:.96;white-space:nowrap}
+.wayfinding-page h1 em {letter-spacing:-.06em}
+.wayfinding-page .deck {font-size:clamp(19px,1.72vw,37px);letter-spacing:-.018em;line-height:1.22;max-width:17em;text-wrap:balance;margin-top:2.2vw}
+.wayfinding-page .model {position:absolute;right:3.6vw;top:52.5vh;width:min(55.2vw,94vh);transform:translateY(-50%)}
+.wayfinding-page .drawing {position:relative}
+#museum {touch-action:pan-y pinch-zoom;aspect-ratio:2130/1830;cursor:grab}
+#museum:active {cursor:grabbing}
+.wayfinding-page .level {position:absolute;transform:translateY(-50%);left:87.7%;font:clamp(15px,1.16vw,22px)/1.2 "Times New Roman",Times,serif;padding:12px 0;white-space:nowrap}
+.wayfinding-page :is(.level,.reset,.paper-link,figcaption a,.view-tools button):is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
+.wayfinding-page .model-tools {display:flex;gap:1.4em;align-items:center;justify-content:center;position:relative;min-height:42px;color:#4c4c47;font-size:var(--caption);font-style:italic;margin:-.7% 14% 0 0}
+.wayfinding-page .model-tools span {display:flex;align-items:center;gap:10px}
+.wayfinding-page .model-tools svg {height:24px;width:32px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round}
+.wayfinding-page .reset {display:none}
+.wayfinding-page .moved .reset {display:inline-flex}
+.wayfinding-page .location {position:relative;height:0;text-align:right;padding:0 var(--page-x);font-size:clamp(42px,4.5vw,72px);line-height:0;white-space:nowrap}
+/* Fieldwork */
+.wayfinding-page .intro {padding:24vh var(--page-x) 8vh;display:grid;grid-template-columns:24vw minmax(0,1fr);gap:8vw;align-items:start}
+.wayfinding-page .year {font-size:var(--body);line-height:1.2}
+.wayfinding-page .role,.wayfinding-page .observations h2 {font-size:var(--caption);line-height:1.3;font-style:italic;margin:0 0 7vh}
+.wayfinding-page .intro-copy {width:min(720px,100%);font-size:clamp(17px,1.2vw,20px);line-height:1.4}
+.wayfinding-page :is(.intro-copy,.copy,.observations,.route-story) p + p {margin-top:1.25em}
+.wayfinding-page .quote {padding:12vh var(--page-x) 16vh;text-align:center}
+.wayfinding-page blockquote {font-size:clamp(54px,6.7vw,146px);line-height:1.01;letter-spacing:-.046em}
+.wayfinding-page .quote figcaption {margin-top:3.2vh;font-style:italic}
+.wayfinding-page .notebook {display:grid;grid-template-columns:40vw 35vw;column-gap:8vw;padding:0 var(--page-x);align-items:start}
+.wayfinding-page .sheets {height:100vh;position:sticky;top:0;display:grid;place-items:center;padding-top:6vh}
+.wayfinding-page .paper-stack {position:relative;width:min(35vw,58vh);aspect-ratio:612/792}
+.wayfinding-page .sheet {position:absolute;inset:0;box-shadow:0 5px 28px #35241612,0 0 2px #32220018;cursor:zoom-in;background:white;pointer-events:none;
+ transition:opacity .55s,transform .65s cubic-bezier(.2,.75,.2,1);transform:rotate(3deg) translate(3%,0)}
+.wayfinding-page .sheet:nth-child(2) {transform:rotate(-3deg) translate(-2%,.4%)}
+.wayfinding-page .sheet.current {transform:none;pointer-events:auto;z-index:3}
+.wayfinding-page .sheet i {display:block;position:absolute;left:var(--x);top:var(--y);width:var(--w);height:1.9%;background:#ffcc72;mix-blend-mode:multiply;opacity:.8;transform-origin:left;transform:scaleX(0) skew(-8deg)}
+.wayfinding-page .current i {transform:scaleX(1) skew(-8deg);transition:transform .5s ease .32s}
+.wayfinding-page .observations {font-size:var(--body);line-height:1.5}
+.wayfinding-page .observations article {min-height:79vh;display:flex;flex-direction:column;justify-content:center}
+.wayfinding-page .observations article:first-child {padding-top:20vh}
+.wayfinding-page .observations article:last-child {padding-bottom:13vh}
+.wayfinding-page .observations h2 {margin-bottom:3vh}
+.wayfinding-page .paper-link {margin-top:4.5vh;width:fit-content;font-size:var(--copy-size);font-style:italic}
+/* A paragraph gives way to its artwork in the same viewport. */
+.wayfinding-page .copy {width:min(58vw,900px);margin:0 auto;font-size:var(--body);line-height:1.5}
+.wayfinding-page .stage {display:grid;justify-items:center;align-items:center;row-gap:12vh;padding:12vh 0}
+.wayfinding-page .motion-stage {height:200vh}
+/* Let the copy and the diagram trade places at the same center point. */
+.wayfinding-page .flow.motion-stage :is(.copy,.tree) {transition:opacity .38s ease,transform .56s cubic-bezier(.2,.75,.2,1)}
+.wayfinding-page .flow.motion-stage:not(.show-tree) .tree {opacity:0;transform:translateY(20px)}
+.wayfinding-page .flow.motion-stage.show-tree .copy {opacity:0;transform:translateY(-18px)}
+.wayfinding-page .flow.motion-stage.show-tree .tree,.wayfinding-page .flow.motion-stage:not(.show-tree) .copy {transition-delay:.21s}
+.wayfinding-page .motion-stage .stage {position:sticky;top:0;width:100%;height:100vh;overflow:hidden;padding:6vh 0 0}
+.wayfinding-page .motion-stage .stage > * {grid-area:1/1}
+.wayfinding-page .tree {width:min(93vw,151vh)}
+.wayfinding-page .chart {position:relative}
+.wayfinding-page .chart svg {display:block;width:100%;height:auto;overflow:visible}
+.wayfinding-page .tree figcaption,.wayfinding-page .drawing-study figcaption,.wayfinding-page .route-frame p {text-align:center}
+.wayfinding-page .tree figcaption {margin-top:3.4vh}
+.wayfinding-page .tree .open-tree {position:absolute;inset:0;width:100%;height:100%;cursor:zoom-in}
+.wayfinding-page .drawing-study {width:min(86vw,124vh)}
+.wayfinding-page .ink {filter:url(#draft-ink)}
+.wayfinding-page .drawing-study figcaption {margin-top:1.6vh}
+/* The balcony example */
+.wayfinding-page .problem.motion-stage {height:228vh}
+.wayfinding-page .problem .stage {display:grid;grid-template-columns:52vw 30vw;gap:4vw;justify-content:center;justify-items:stretch}
+.wayfinding-page .problem .stage .route-frame {grid-column:1}
+.wayfinding-page .problem .stage .route-story {grid-column:2}
+.wayfinding-page .route-frame svg {display:block;width:100%}
+.wayfinding-page .route-frame p {margin-top:0}
+.wayfinding-page .plan-labels {font:20px "Times New Roman",serif}
+.wayfinding-page .route-story {font-size:var(--body);line-height:1.5}
+.wayfinding-page .motion-stage .route-story {display:grid;align-items:center}
+.wayfinding-page .motion-stage .route-story > div {grid-area:1/1}
+.wayfinding-page .route-story h2 {margin:0 0 4vh;font-size:clamp(48px,5.35vw,115px);letter-spacing:-.05em;line-height:.98}
+.wayfinding-page .walk {stroke-dasharray:1 1}
+.wayfinding-page .editor .copy {padding:15vh 0 12vh}
+.wayfinding-page .editor figure {width:min(86vw,157vh);margin:0 auto}
+.wayfinding-page .screens {width:min(86vw,132vh);display:grid;grid-template-columns:1fr 25%;gap:7%;align-items:start}
+.wayfinding-page .screens figure+figure {margin-top:11vh}
+.wayfinding-page .closing {margin:clamp(64px,9vw,144px) auto}
+.wayfinding-page .next {width:86vw;margin:0 auto;padding:clamp(24px,4vw,64px) 0 clamp(56px,8vw,128px)}
+.wayfinding-page .next a {display:inline-block;font-size:clamp(42px,5.2vw,88px);line-height:1}
+.wayfinding-page .next span {display:block;margin-bottom:.55em;font-size:clamp(15px,1.1vw,19px);font-style:italic}
+/* Full size drawings and screenshots */
+html:has(.wayfinding-page dialog[open]) {overflow:hidden}
+.wayfinding-page .viewer {border:0;padding:0;max-width:none;max-height:none;inset:0;width:100vw;height:100vh;background:var(--paper);color:inherit}
+.wayfinding-page .viewer::backdrop {background:var(--paper)}
+.wayfinding-page .view-tools {display:flex;align-items:center;gap:2.5em;padding:0 4vw;height:10vh;font-size:var(--body)}
+.wayfinding-page .view-tools p {margin-right:auto;font-style:italic}
+.wayfinding-page .view-tools button {height:44px}
+.wayfinding-page .pan {height:90vh;padding:0 4vw 4vh;overflow:auto;overscroll-behavior:contain}
+.wayfinding-page .pan img {width:100%;height:100%;cursor:zoom-in;object-fit:contain}
+.wayfinding-page .pan.big img {cursor:zoom-out;width:180%;height:auto;max-width:none}
+.wayfinding-page .pan.big.portrait img {width:auto;height:165vh;margin:auto}
+.wayfinding-page .problem:not(.motion-stage) .shortcut {display:none}
+.wayfinding-page .problem:not(.motion-stage) .after {margin-top:6vh}
+@media (prefers-reduced-motion:reduce){
+ .wayfinding-page * {transition:none !important}
+ .wayfinding-page .opening {position:absolute}
+}
+.wayfinding-page .paper-link,.wayfinding-page figcaption a {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
+.wayfinding-page :is(.paper-link,figcaption a,.next a):hover {color:#873306}

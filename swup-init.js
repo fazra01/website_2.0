@@ -1007,6 +1007,30 @@ function initCurrentPage() {
   cleanupCurrentPage();
   cleanupCurrentPage = function () {};
 
+  // Wayfinding uses the same page lifecycle as the other projects.
+  const wayfindingPage = document.querySelector(".wayfinding-page");
+  if (wayfindingPage) {
+    if (window.initWayfindingPage && window.drawMuseum && window.drawDecisionMap) {
+      cleanupCurrentPage = window.initWayfindingPage();
+    } else {
+      let cancelled = false;
+      cleanupCurrentPage = () => { cancelled = true; };
+      Promise.all([
+        import("./wayfinding/model.js"),
+        import("./wayfinding/flows.js"),
+        import("./wayfinding/wayfinding.js")
+      ]).then(() => {
+        if (!cancelled && wayfindingPage.isConnected) {
+          cleanupCurrentPage = window.initWayfindingPage();
+        }
+      }).catch(() => {
+        // A direct page load also works with native script tags.
+        if (!cancelled && wayfindingPage.isConnected) window.location.reload();
+      });
+    }
+    return;
+  }
+
   if (
     document.getElementById("stage") &&
     window.initHomePage
