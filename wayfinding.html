@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wayfinding System Design — Fadi Azra</title>
-  <meta name="description" content="How one visitor’s trip through Chicago’s Griffin Museum of Science and Industry led me from field research to a kiosk, a mobile guide, and a map editor.">
+  <meta name="description" content="How I spent $20 prototyping a wayfinding system for Chicago’s Griffin Museum of Science and Industry, and what I learned when five visitors tried it.">
   <link rel="stylesheet" href="wayfinding/wayfinding.css">
   <link rel="stylesheet" href="typography.css">
   <link rel="stylesheet" href="transitions.css">
@@ -34,7 +34,7 @@
   </section>
   <p class="location">Chicago, IL</p>
 
-  <section class="intro" id="research" aria-label="Field observation">
+  <section class="intro" id="research" aria-label="Why I took on wayfinding">
     <p class="year" data-reveal>Summer 2026</p>
     <div>
       <p class="role" data-reveal>Design &amp; Creative Services Internship</p>
@@ -42,12 +42,18 @@
         A kiosk and mobile guide for the Griffin Museum of Science and Industry.
       </p>
       <div class="intro-copy" data-reveal>
-        <p>I spent the summer figuring out how to help people find their way around four floors of exhibits. I started by walking through the museum with a visitor and paying attention to where she stopped.</p>
-        <p>By a staircase, she scanned a sign for the name of an exhibit she wanted to see. It wasn’t there. The sign only listed what was nearby, and the exhibit was one floor down.</p>
-        <p>Later, she stopped again on her way out of another exhibit.</p>
+        <p>I knew how much accessibility mattered to Dr. Chevy Humphrey, the museum’s president and CEO. But every time we talked about making it easier for visitors to find their way around, we’d end up talking about how much it would cost.</p>
+        <p>So I took on wayfinding as my summer project.</p>
       </div>
     </div>
   </section>
+  <div class="quote" data-reveal>
+    <h2>How far could I get<br>on my own with $20?</h2>
+  </div>
+  <div class="copy" data-reveal>
+    <p>I started by walking through the museum with a visitor. At a staircase, she stopped to look for the name of an exhibit on a sign. The sign only listed what was nearby. The exhibit she wanted was one floor down.</p>
+    <p>Later, on her way out of another exhibit, she stopped again.</p>
+  </div>
   <figure class="quote" data-reveal>
     <blockquote>“I have no idea where<br>to go next.”</blockquote>
     <figcaption>From my field notes</figcaption>
@@ -198,10 +204,76 @@
       </div>
     </div>
   </section>
-  <section class="closing copy" data-reveal aria-label="Reflection">
-    <p>I presented the working prototype to the museum’s CEO and leadership team. If I could take it back onto the museum floor for a test, I’d start at that same staircase.</p>
-    <p>I’d ask first-time visitors to find the exhibit one floor down. I’d give one group the guide and have the other use the signs. I’d watch where they pause, turn back, or ask for help. What I really want to know is whether they can tell which way to turn as soon as they reach the next floor.</p>
+  <section class="problem field-test" aria-labelledby="testing-title">
+    <div class="stage" data-reveal>
+      <figure class="route-frame">
+        <div class="test-photos">
+          <img src="wayfinding/images/testing-map.webp" alt="Holding my laptop for a visitor beside the museum’s Lower Level map under the yellow stairs." width="768" height="1024" loading="lazy">
+          <img src="wayfinding/images/testing-plan.webp" alt="A second visitor using the trackpad to review the exhibits on her plan." width="768" height="1024" loading="lazy">
+        </div>
+        <figcaption>Testing the kiosk <span>Lower Level, Griffin MSI</span></figcaption>
+      </figure>
+      <div class="route-story">
+        <h2 id="testing-title">I became<br><em>the kiosk.</em></h2>
+        <p>I stood next to the museum’s map, held up my laptop, and asked five visitors to try the prototype.</p>
+        <p>All five scanned the QR code with their phones.</p>
+      </div>
+    </div>
   </section>
+
+  <section class="notebook findings" aria-label="What I learned from testing">
+    <div class="sheets">
+      <figure class="sheet">
+        <button class="enlarge" data-zoom aria-label="Enlarge the kiosk itinerary">
+          <img src="wayfinding/images/edit-visit.png" width="1920" height="1080" loading="lazy" alt="Two exhibits remain on an example itinerary. Below them, the kiosk asks visitors to search to add more.">
+        </button>
+        <figcaption>Plan My Visit <span>After removing exhibits</span></figcaption>
+      </figure>
+      <figure class="sheet">
+        <button class="enlarge" data-zoom aria-label="Enlarge the language menu">
+          <img src="wayfinding/images/language-menu.png" width="832" height="1664" loading="lazy" alt="The mobile guide in Arabic with the five language options visible.">
+        </button>
+        <figcaption>Mobile guide <span>Choosing a language</span></figcaption>
+      </figure>
+      <figure class="sheet">
+        <button class="enlarge" data-zoom aria-label="Enlarge the last step of a route">
+          <img src="wayfinding/images/confirm-arrival.png" width="832" height="1664" loading="lazy" alt="Directions to Colleen Moore’s Fairy Castle with the I’ve Arrived button below the last step.">
+        </button>
+        <figcaption>Mobile guide <span>Confirming arrival</span></figcaption>
+      </figure>
+    </div>
+    <div class="observations">
+      <article data-reveal>
+        <h2>Getting an exhibit back</h2>
+        <p>One visitor took a few exhibits off her plan because she wasn’t sure what they were. When she changed her mind, she couldn’t get them back.</p>
+        <p>I’d given her a search bar. How was she supposed to look up an exhibit if she didn’t know its name?</p>
+        <p>I’d asked myself that same question at the start of the project. I’d thought about it when someone was making a plan and missed it when they were changing one.</p>
+        <p>I’d like to try keeping the exhibits she removed in sight so she could add them back with one tap.</p>
+      </article>
+      <article data-reveal>
+        <h2>Choosing a language</h2>
+        <p>I’d spent weeks figuring out how to get someone across four floors of the museum. One visitor couldn’t use the guide at all because he didn’t speak English.</p>
+        <p>I added language options to the kiosk and the mobile guide. You can now use both in English, Spanish, Polish, Arabic, or French. I kept the exhibit names in English so they’d match the signs in the building.</p>
+      </article>
+      <article data-reveal>
+        <h2>“I’ve Arrived”</h2>
+        <p>The phone had no way of knowing where you were inside the museum. When you tapped <em>I’ve Arrived</em>, it took your word for it.</p>
+        <p>Tap it a little too soon and the next set of directions starts from a place you haven’t reached yet.</p>
+        <p>I’d like to test a way to undo that tap and go straight back to the directions you were following.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="closing copy" data-reveal aria-label="Reflection">
+    <p>At the end of my internship, I presented the working kiosk, mobile guide, and map editor to Dr. Humphrey and the museum’s leadership team.</p>
+    <p>I’d spent $20 on the prototype. Installing and maintaining kiosks across four floors would cost a lot more. My point was that we could put an idea in front of visitors, see who it left out, and make changes before buying a single kiosk.</p>
+    <p>There’s still something I want to test. I’d go back to that staircase and ask first-time visitors to find the exhibit one floor down. I’d give half of them the guide and let the others use the signs. I’d be waiting at the bottom of the stairs.</p>
+  </section>
+  <div class="stage">
+    <div class="quote" data-reveal>
+      <h2>Would they know<br>which way to turn?</h2>
+    </div>
+  </div>
   <dialog class="viewer" aria-labelledby="image-title">
     <div class="view-tools">
       <p id="image-title"></p>

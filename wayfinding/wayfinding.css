@@ -73,7 +73,7 @@ body {overflow-x:hidden}
 .wayfinding-page .intro-copy {width:min(720px,100%);font-size:clamp(17px,1.2vw,20px);line-height:1.4}
 .wayfinding-page :is(.intro-copy,.copy,.observations,.route-story) p + p {margin-top:1.25em}
 .wayfinding-page .quote {padding:12vh var(--page-x) 16vh;text-align:center}
-.wayfinding-page blockquote {font-size:clamp(54px,6.7vw,146px);line-height:1.01;letter-spacing:-.046em}
+.wayfinding-page blockquote,.wayfinding-page .quote h2 {font-size:clamp(54px,6.7vw,146px);line-height:1.01;letter-spacing:-.046em}
 .wayfinding-page .quote figcaption {margin-top:3.2vh;font-style:italic}
 .wayfinding-page .notebook {display:grid;grid-template-columns:40vw 35vw;column-gap:8vw;padding:0 var(--page-x);align-items:start}
 .wayfinding-page .sheets {height:100vh;position:sticky;top:0;display:grid;place-items:center;padding-top:6vh}
@@ -125,6 +125,19 @@ body {overflow-x:hidden}
 .wayfinding-page .walk {stroke-dasharray:1 1}
 .wayfinding-page .editor .copy {padding:15vh 0 12vh}
 .wayfinding-page .editor figure {width:min(86vw,157vh);margin:0 auto}
+/* The test uses the routing layout and the same paired photographs as Tazewell. */
+.wayfinding-page .test-photos {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,48px)
+}
+/* The next three sheets follow their articles just like the research pages.
+   Fit the original screen proportions without the notebook's paper backing. */
+.wayfinding-page .findings .sheet {
+  display:grid;justify-items:center;align-content:center;inset:6vh 0 0;
+  background:none;box-shadow:none;cursor:auto;transform:none;opacity:0
+}
+.wayfinding-page .findings .sheet.current {opacity:1}
+.wayfinding-page .findings .sheet img {width:auto;max-width:100%;max-height:68vh;margin:auto}
+.wayfinding-page .findings .sheet button {width:fit-content;max-width:100%}
 .wayfinding-page .screens {width:min(86vw,132vh);display:grid;grid-template-columns:1fr 25%;gap:7%;align-items:start}
 .wayfinding-page .screens figure+figure {margin-top:11vh}
 .wayfinding-page .closing {margin:clamp(64px,9vw,144px) auto}
