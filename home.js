@@ -233,25 +233,17 @@ function createHomeAxisArrows(stage, identity) {
   }
 
   function makeSvg() {
-    let n = 0;
-    let id;
-    do { id = "home-name-arrow-mask-" + (++n); }
-    while (document.getElementById(id));
     const svg = document.createElementNS(ns, "svg");
     svg.setAttribute("class", "name-connection");
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("focusable", "false");
     svg.innerHTML =
-      '<defs><mask id="' + id + '" x="0" y="0" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" style="mask-type:luminance">' +
-        '<rect class="name-mask-background" x="0" y="0" fill="white"/>' +
-        '<g class="name-mask-holes" fill="black"></g>' +
-      '</mask></defs>' +
-      '<g mask="url(#' + id + ')"><g class="name-connection-route">' +
+      '<g class="name-connection-route">' +
         '<g class="name-connection-stretch">' +
           '<line class="name-connection-line" x1="0" y1="0" x2="0" y2="0"/>' +
           '<path class="name-connection-head" d=""/>' +
         '</g>' +
-      '</g></g>';
+      '</g>';
     stage.appendChild(svg);
     return svg;
   }
@@ -271,11 +263,21 @@ function createHomeAxisArrows(stage, identity) {
     };
   }
 
-  function visibleRect(element) {
-    const style = getComputedStyle(element);
-    if (style.display === "none" || style.visibility === "hidden") return null;
-    const r = element.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 ? r : null;
+  // On narrow windows, start a little farther along the horizontal
+  // arrow if the diagonal would cross the nearest project title.
+  // Measure the resting row so the reveal animation cannot move the line.
+  function clearProject(sx, sy, cx, cy, rtl, fromTop) {
+    const row = stage.querySelector(fromTop ? ".project-row:first-child" : ".project-row:last-child");
+    const button = row?.querySelector(rtl ? ".project.ar" : ".project.en");
+    if (!button) return sx;
+    const box = button.getBoundingClientRect();
+    const rowY = row.parentElement.getBoundingClientRect().top + row.offsetTop + row.offsetHeight / 2;
+    const edgeY = rowY + (fromTop ? -1 : 1) * (box.height / 2 + 12);
+    const fraction = (edgeY - sy) / (cy - sy);
+    if (fraction < 0 || fraction >= 1) return sx;
+    const edgeX = rtl ? box.left - 3 : box.right + 3;
+    const start = (edgeX - cx * fraction) / (1 - fraction);
+    return rtl ? Math.min(sx, start) : Math.max(sx, start);
   }
 
   function update(item) {
@@ -284,18 +286,13 @@ function createHomeAxisArrows(stage, identity) {
     const label = item.label.getBoundingClientRect();
     if (!root.width || !root.height || !label.width || !label.height) return;
 
-    item.svg.setAttribute("viewBox", "0 0 " + root.width + " " + root.height);
-    item.mask.setAttribute("width", String(root.width));
-    item.mask.setAttribute("height", String(root.height));
-    item.background.setAttribute("width", String(root.width));
-    item.background.setAttribute("height", String(root.height));
-
     const name = getNameClearance();
     const cx = (name.left + name.right) / 2;
     const cy = (name.top + name.bottom) / 2;
     const rtl = item.label.classList.contains("ar");
-    const sx = rtl ? label.left - 18 : label.right + 18;
     const sy = (label.top + label.bottom) / 2;
+    const origin = rtl ? label.left - 18 : label.right + 18;
+    const sx = clearProject(origin, sy, cx, cy, rtl, item.row.classList.contains("top"));
     const dx = sx - cx;
     const dy = sy - cy;
 
@@ -317,26 +314,6 @@ function createHomeAxisArrows(stage, identity) {
     item.line.setAttribute("x2", String(length));
     item.head.setAttribute("d",
       "M " + (length - 5) + " -5 L " + length + " 0 L " + (length - 5) + " 5");
-
-    // Leave a fixed gap around the name and separate gaps around other text.
-    const cutouts = Array.from(stage.querySelectorAll(
-      ".axis-label, .project, .info-link"
-    )).map(el => ({ el, rect: visibleRect(el) })).filter(item => item.rect);
-    const holes = cutouts.map(({ el, rect: r }) => {
-      const pad = el.classList.contains("project") ? 14 : 7;
-      const hole = document.createElementNS(ns, "rect");
-      hole.setAttribute("x", String(r.left - root.left - pad));
-      hole.setAttribute("y", String(r.top - root.top - pad));
-      hole.setAttribute("width", String(r.width + pad * 2));
-      hole.setAttribute("height", String(r.height + pad * 2));
-      return hole;
-    });
-    const nameHole = document.createElementNS(ns, "rect");
-    nameHole.setAttribute("x", String(name.left - root.left - 7));
-    nameHole.setAttribute("y", String(name.top - root.top - 7));
-    nameHole.setAttribute("width", String(name.right - name.left + 14));
-    nameHole.setAttribute("height", String(name.bottom - name.top + 14));
-    item.holes.replaceChildren(...holes, nameHole);
   }
 
   function refresh() {
@@ -361,9 +338,6 @@ function createHomeAxisArrows(stage, identity) {
     const svg = makeSvg();
     const item = {
       row, svg, label: null, showFrame: null, hideTimer: null,
-      mask: svg.querySelector("mask"),
-      background: svg.querySelector(".name-mask-background"),
-      holes: svg.querySelector(".name-mask-holes"),
       route: svg.querySelector(".name-connection-route"),
       line: svg.querySelector(".name-connection-line"),
       head: svg.querySelector(".name-connection-head")
@@ -411,7 +385,10 @@ function createHomeAxisArrows(stage, identity) {
     });
   });
 
-  listen(window, "resize", refresh, { passive: true });
+  // Measure after the grid settles, including resizes during a hover.
+  const sizes = new ResizeObserver(refresh);
+  sizes.observe(stage);
+  stage.querySelectorAll(".axis-label, .project, .identity-button").forEach(el => sizes.observe(el));
   listen(window, "scroll", refresh, { passive: true });
 
   return {
@@ -424,6 +401,7 @@ function createHomeAxisArrows(stage, identity) {
     destroy() {
       destroyed = true;
       events.abort();
+      sizes.disconnect();
       if (refreshFrame !== null) cancelAnimationFrame(refreshFrame);
       items.forEach(item => {
         resetItem(item);

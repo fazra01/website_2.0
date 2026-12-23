@@ -14,18 +14,6 @@
 <main class="wayfinding-page">
   <svg class="symbols" width="0" height="0" aria-hidden="true">
     <symbol id="rotate-icon" viewBox="0 0 32 24"><ellipse cx="16" cy="13" rx="14" ry="6" stroke-dasharray="52 13" stroke-dashoffset="-19"/><path d="m10 3 5 4-5 4"/></symbol>
-    <!-- The CAD export is an original drawing. Remove only the dark workspace
-         and grid in the browser, keeping the five colored shafts in register. -->
-    <filter id="draft-ink" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
-      <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="base"/>
-      <feColorMatrix in="base" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.6 0 0 0 -.33" result="red"/>
-      <feColorMatrix in="base" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 1.6 0 0 -.39" result="green"/>
-      <feColorMatrix in="base" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 1.6 0 -.45" result="blue"/>
-      <feComposite in="red" in2="green" operator="over" result="rg"/>
-      <feComposite in="rg" in2="blue" operator="over" result="mask"/>
-      <feColorMatrix in="base" values="1.20 -.63 -.63 0 .06  -.63 1.20 -.63 0 .06  -.63 -.63 1.20 0 .06  0 0 0 1 0" result="ink"/>
-      <feComposite in="ink" in2="mask" operator="in"/>
-    </filter>
   </svg>
   <a class="skip" href="#research" data-no-swup>Skip to research</a>
   <section class="hero" aria-labelledby="title">
@@ -132,7 +120,7 @@
         <p>I drew each floor in AutoCAD, stacked the drawings, and gave each staircase a color. That helped me see where I’d end up if I took a particular set of stairs.</p>
       </div>
       <figure class="visual drawing-study">
-        <img class="ink" width="1198" height="703" src="wayfinding/images/circulation.png" alt="Early AutoCAD study with museum floors stacked in perspective and vertical connections drawn in yellow, red, purple, green, and blue.">
+        <img width="2048" height="1201" src="wayfinding/images/wayfinding_system_design.webp" alt="Stacked museum floor plans with yellow, red, purple, green, and blue columns showing which floors each staircase connects.">
         <figcaption>How the floors connect <span>My first AutoCAD sketch of the museum</span></figcaption>
       </figure>
     </div>
