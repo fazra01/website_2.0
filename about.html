@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>About — Fadi Azra</title>
+  <meta name="description" content="Fadi Azra is a Syrian artist and designer studying fine arts and engineering psychology at Tufts. His work spans painting, stop-motion film, and museum wayfinding.">
 
   <link rel="stylesheet" href="about.css">
   <link rel="stylesheet" href="typography.css">
@@ -56,56 +57,67 @@
     </p>
   </header>
 
-  <div class="about-grid">
+  <div class="about-story">
+    <div class="about-grid">
 
-    <figure class="about-origin">
+      <figure class="about-origin">
+        <img src="images/Al-Bayadiyah.png" alt="A lane lined with trees and houses in Al-Bayadiyah">
+        <figcaption>Al-Bayadiyah, Hama, Syria</figcaption>
+      </figure>
 
-  <img
-    src="images/Al-Bayadiyah.png"
-    alt="Al-Bayadiyah, Hama, Syria"
-  >
+      <div class="about-bio">
+        <p>
+          I’m Fadi, an artist and designer from
+          <a class="origin-link" href="https://maps.app.goo.gl/K4zyDUbbDrHseScC6" target="_blank" rel="noopener">Al-Bayadiyah</a>,
+          a village near Hama, Syria. I moved to Boston in 2023 to study at the
+          School of the Museum of Fine Arts at Tufts. I’m now pursuing a BFA
+          and a BS in Engineering Psychology (Human Factors Engineering).
+        </p>
 
-  <figcaption>
-    Al-Bayadiyah, Hama, Syria
-  </figcaption>
+        <p>
+          I’ve been making puppets since I was six. One night in Boston, I sat in
+          my room wondering how much of home I’d remember if I couldn’t go back.
+          That’s when I first drew <a href="adam.html"><cite>Adam</cite></a>, the puppet in my stop-motion
+          film. I cut up one of my striped shirts and sewed him a smaller one.
+        </p>
 
-</figure>
+        <p>
+          My <a href="paintings.html">paintings</a> often start with the same
+          photograph of my parents in our courtyard in Syria. Who’s sitting
+          there changes each time.
+        </p>
 
+        <p>
+          I spent two summers at Chicago’s Griffin Museum of Science and Industry.
+          In 2025, I built 3D models to help the team decide how to display
+          <a href="tazewell.html">Paul Tazewell’s costumes</a>. In 2026,
+          I walked through the museum with a visitor to see where she got stuck.
+          That walk led me to design and prototype a
+          <a href="wayfinding.html">wayfinding system</a> for all four floors.
+        </p>
+      </div>
+    </div>
 
-        <div class="about-bio">
-
-          <p>
-            Fadi Azra, born and raised in Syria, is an artist and
-            fourth-year student at Tufts University in Boston,
-            Massachusetts. He is from
-           <a
-  class="origin-link"
-  href="https://maps.app.goo.gl/K4zyDUbbDrHseScC6"
-  target="_blank"
-  rel="noopener"
->
-  Al-Bayadiyah
-</a>
-            and attended Amir Ibrahim High School in Hama before
-            moving to the United States in 2023. He began his
-            studies at the School of the Museum of Fine Arts
-            at Tufts and later joined the Combined
-            Degree Program, where he is pursuing a Bachelor of
-            Fine Arts and a Bachelor of Science in Engineering
-            Psychology (Human Factors Engineering).
-          </p>
-
-          <p>
-            Fadi’s artistic practice centers on storytelling
-            through stop-motion animation, painting, and drawing.
-            A lifelong artist, Fadi began making puppets and
-            painting at the age of six and continues to explore
-            creative approaches to expression that bridge his
-            fine arts background with psychological inquiry.
-          </p>
-
-        </div>
-</div>
+    <section class="about-grid about-press" aria-labelledby="press-title">
+      <h2 id="press-title">Selected press</h2>
+      <ul>
+        <li>
+          <a href="https://now.tufts.edu/2026/10/26/fadi-azras-hold-home"
+             target="_blank" rel="noopener" data-no-swup>
+            <span class="about-press-title">Fadi Azra’s Hold on Home</span>
+            <span class="about-press-credit">Kara Baskin, <cite>Tufts Now</cite> · <time datetime="2026-10-26">October 26, 2026</time></span>
+          </a>
+        </li>
+        <li>
+          <a href="https://icenter.tufts.edu/blog/2026/11/19/international-community-feature-fadi-azra/"
+             target="_blank" rel="noopener" data-no-swup>
+            <span class="about-press-title">International Community Feature: Fadi Azra</span>
+            <span class="about-press-credit">Julia Keith, <cite>Tufts International Center</cite> · <time datetime="2026-11-19">November 19, 2026</time></span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
       </section>
 
     </main>
@@ -117,6 +129,7 @@
   <script src="https://unpkg.com/@swup/head-plugin@2"></script>
 
   <script src="home.js"></script>
+  <script src="adam.js"></script>
   <script src="swup-init.js"></script>
 
 </body>

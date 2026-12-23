@@ -2,7 +2,7 @@
 .project-nav {
   --preview-width: min(86vw, 65vh, 900px);
   --preview-height: calc(var(--preview-width) * 9 / 16);
-  --arrow-ease: cubic-bezier(.22,.61,.36,1);
+  --preview-ease: cubic-bezier(.22,.61,.36,1);
   display: grid;
   /* Center the 66vh preview between the fixed name and All projects. */
   min-height: 100vh;
@@ -21,6 +21,8 @@
 .project-nav__next {
   display: grid;
   grid-row: 2;
+  /* Preserve the original space under the preview so the title stays centered. */
+  grid-template-rows: auto auto 16px;
   width: 100%;
   min-height: max(66vh, calc(var(--preview-height) + 140px));
   align-content: center;
@@ -45,7 +47,7 @@
   background: #090909;
   opacity: 0;
   transform: scale(.985);
-  transition: opacity .25s ease, transform .35s var(--arrow-ease);
+  transition: opacity .25s ease, transform .35s var(--preview-ease);
   pointer-events: none;
 }
 
@@ -86,46 +88,20 @@
 }
 
 .project-nav__arrow {
-  display: grid;
-  align-items: center;
-  width: clamp(84px, 8vw, 150px);
-  height: 16px;
-  transition: width .7s var(--arrow-ease);
-}
-
-.project-nav__arrow::before,
-.project-nav__arrow::after {
-  content: "";
-  grid-area: 1 / 1;
-}
-
-.project-nav__arrow::before {
-  height: 1px;
-  background: currentColor;
-}
-
-.project-nav__arrow::after {
-  justify-self: end;
-  width: 7px;
-  height: 7px;
-  border-top: 1px solid;
-  border-right: 1px solid;
-  transform: translateX(1px) rotate(45deg);
-}
-
-.project-nav__next:is(:hover, :focus-visible) .project-nav__arrow {
-  width: clamp(124px, 13vw, 230px);
+  display: none;
 }
 
 .project-nav__all {
   grid-row: 3;
-  padding: 14px 24px;
+  /* The regular and italic faces share a single centered hit area. */
+  inline-size: 8em;
+  padding-block: 14px;
+  white-space: nowrap;
 }
 
 .project-nav__all:is(:hover, :focus-visible) {
-  text-decoration: underline;
-  text-underline-offset: .22em;
-  text-decoration-thickness: 1px;
+  font-style: italic;
+  text-decoration: none;
 }
 
 .project-nav a:focus-visible {
@@ -148,7 +124,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .project-nav__art, .project-nav__title, .project-nav__arrow {
+  .project-nav__art, .project-nav__title {
     transition: none;
   }
 }
