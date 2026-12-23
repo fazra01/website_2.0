@@ -132,9 +132,28 @@ window.initAdamPage = function () {
   });
 
 
-  /* =====================================
-     IMAGE-OVER-IMAGE PARALLAX
-  ===================================== */
+  // Only request the lantern film when its link is previewed.
+  const nextFilm = document.querySelector(".project-nav video");
+  const nextLink = nextFilm?.closest("a");
+  const previewEvents = new AbortController();
+  if (nextLink) {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreview = () => {
+      if (!nextLink.matches(":hover, :focus-visible")) {
+        nextFilm.pause();
+      } else if (reduceMotion.matches) {
+        nextFilm.pause();
+        if (!nextFilm.readyState) nextFilm.preload = "auto";
+      } else {
+        nextFilm.play().catch(() => {});
+      }
+    };
+    const options = { signal: previewEvents.signal };
+    for (const event of ["mouseenter", "mouseleave", "focus", "blur"]) {
+      nextLink.addEventListener(event, updatePreview, options);
+    }
+    reduceMotion.addEventListener("change", updatePreview, options);
+  }
 
 
 
@@ -214,6 +233,8 @@ window.initAdamPage = function () {
   ===================================== */
 
   return function cleanupAdamPage() {
+    previewEvents.abort();
+    nextFilm?.pause();
 
     revealItems.forEach(item => {
 

@@ -92,7 +92,9 @@ window.initHomePage = function () {
   }
 
   const arrows = createHomeAxisArrows(stage, identity);
-  const motion = createHomeNameMotion(stage, identity);
+  const showProjects = new URLSearchParams(location.search).get("view") === "projects";
+  const motion = createHomeNameMotion(stage, identity, showProjects);
+  if (showProjects) openProjects(true);
 
   stage.querySelectorAll(".axis-label").forEach(label => {
     listen(label, "click", event => {
@@ -413,7 +415,7 @@ function createHomeAxisArrows(stage, identity) {
 
 /* The font sequence cuts directly between frames. The final accent
    crossfades into the original site font when clicked. */
-function createHomeNameMotion(stage, identity) {
+function createHomeNameMotion(stage, identity, skipIntro) {
   const frames = Array.from(identity.querySelectorAll(".identity-motion-frame:not(.identity-motion-final)"));
   const finalFrame = identity.querySelector(".identity-motion-final");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -587,7 +589,7 @@ function createHomeNameMotion(stage, identity) {
     }
   });
 
-  if (reduce.matches) finish();
+  if (skipIntro || reduce.matches) finish();
   else start();
 
   return {

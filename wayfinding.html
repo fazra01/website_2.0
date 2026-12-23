@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="wayfinding/wayfinding.css">
   <link rel="stylesheet" href="typography.css">
   <link rel="stylesheet" href="transitions.css">
+  <link rel="stylesheet" href="project-nav.css">
 </head>
 <body>
 <div id="swup" class="transition-fade">
@@ -201,9 +202,6 @@
     <p>I presented the working prototype to the museum’s CEO and leadership team. If I could take it back onto the museum floor for a test, I’d start at that same staircase.</p>
     <p>I’d ask first-time visitors to find the exhibit one floor down. I’d give one group the guide and have the other use the signs. I’d watch where they pause, turn back, or ask for help. What I really want to know is whether they can tell which way to turn as soon as they reach the next floor.</p>
   </section>
-  <nav class="next" aria-label="Next project" data-reveal>
-    <a href="tazewell.html"><span>Next project</span>The Costumes of Paul Tazewell</a>
-  </nav>
   <dialog class="viewer" aria-labelledby="image-title">
     <div class="view-tools">
       <p id="image-title"></p>
@@ -212,6 +210,16 @@
     <div class="pan"><img alt=""></div>
   </dialog>
 </main>
+
+<nav class="project-nav" aria-label="Project navigation">
+  <a class="project-nav__next" href="tazewell.html" rel="next">
+    <span class="project-nav__label">Next project</span>
+    <span class="project-nav__art"><img src="images/the_costumes_of_paul_tazewell.png" alt="" loading="lazy" decoding="async"></span>
+    <span class="project-nav__title">The Costumes of<br>Paul Tazewell</span>
+    <span class="project-nav__arrow" aria-hidden="true"></span>
+  </a>
+  <a class="project-nav__all" href="index.html?view=projects">All projects</a>
+</nav>
 </div>
 
 <script src="wayfinding/model.js"></script>
@@ -224,7 +232,6 @@
     const name = document.createElement("script");
     name.src = "wayfinding/portfolio.js";
     document.body.append(name);
-    document.querySelector(".next a").href = "https://fazra01.github.io/website_2.0/tazewell.html";
   } else {
     // Load the same Swup stack and fixed home link used by the other projects.
     for (const src of [
