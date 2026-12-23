@@ -186,9 +186,10 @@ body {
   width: 100%;
   height: auto;
 }
-/* Al-Bayadiyah Google Maps link */
 
-.origin-link {
+/* The village link and article titles share the same color transition. */
+.origin-link,
+.about-press-title {
   color: #b00000;
 
   text-decoration: none;
@@ -196,12 +197,8 @@ body {
   transition: color 0.15s ease;
 }
 
-.origin-link:visited {
-  color: #b00000;
-}
-
-.origin-link:hover,
-.origin-link:focus-visible {
+.origin-link:is(:hover, :focus-visible),
+.about-press a:is(:hover, :focus-visible) .about-press-title {
   color: #111;
 }
 
@@ -420,20 +417,6 @@ body {
   text-wrap: pretty;
 }
 
-.about-press a:is(:hover, :focus-visible) .about-press-title {
-  text-decoration: underline 1px;
-  text-underline-offset: .17em;
-}
-
-.about-press-title::after {
-  content: "";
-  display: inline-block;
-  width: .7em;
-  height: .7em;
-  margin-left: .35em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23111' stroke-width='1.1'%3E%3Cpath d='M1 15 14 2 M4 2h10v10'/%3E%3C/svg%3E") center/contain no-repeat;
-}
-
 .about-press-credit {
   display: block;
   margin-top: .4em;
@@ -447,15 +430,26 @@ body {
 
 /* Leave space for the fixed name when the reader reaches the end. */
 @media (min-width: 761px) {
+  /* Match the three paragraphs to the 4:3 photo while allowing text to reflow. */
+  .about-bio {
+    max-width: 39.25em;
+    font-size: clamp(15px, 1.35vw, 26px);
+    line-height: clamp(1.3em, 1.89vw, 1.5em);
+  }
+  .about-bio p:not(:last-child) {
+    margin-bottom: clamp(.5em, .86vw, .85em);
+  }
   .about-content {
-    padding-bottom: 0;
+    /* At the end of the scroll, line up "about" with the fixed home link. */
+    min-height: calc(100vh - 55px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: clamp(84px, 10vh, 132px) clamp(24px, 4vh, 60px);
   }
   .about-story {
     display: flex;
     flex-direction: column;
-    /* Divide any extra height between the sections and the bottom margin. */
-    min-height: calc(100vh - clamp(100px, 13vh, 150px));
-    padding-bottom: 6vh;
   }
   /* When the text runs past one screen, let it pass beneath the home link. */
   .about-story::before {
@@ -469,16 +463,10 @@ body {
     background: var(--portfolio-paper);
   }
   .about-story a { scroll-margin-top: 96px; }
-  .about-press {
-    margin-block: auto;
-    padding-top: clamp(32px, 5vh, 72px);
-  }
 }
 
 @media (min-width: 761px) and (max-height: 900px) {
-  .about-bio p:not(:last-child) { margin-bottom: 1em; }
   .about-press li + li { margin-top: 1em; }
-  .about-story { padding-bottom: 5vh; }
 }
 
 @media (max-width: 760px) {
