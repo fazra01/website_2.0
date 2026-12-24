@@ -78,6 +78,11 @@ html, body {
   );
 }
 
+/* Keep the dots under ي inside the gradient without moving either line. */
+@media (min-width: 761px) {
+  .lamp-title-ar { padding-bottom: .25em; }
+}
+
 .lamp-hero-media {
   position: absolute;
   inset: 0 0 auto;
