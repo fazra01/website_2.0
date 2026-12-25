@@ -112,7 +112,7 @@ body {
 
   text-decoration: none;
 }
-.contact-links a:first-child {
+.contact-links a:not(:last-child) {
   width: 5.2em;
 }
 .contact-links a:hover {
