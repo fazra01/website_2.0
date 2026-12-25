@@ -1704,3 +1704,938 @@ if (document.readyState === "loading") {
   }, true);
 })();
 document.head.append(Object.assign(document.createElement("script"), { src: "name-icon.js" }));
+
+/* =====================================================================
+   PHONES
+   Idle on laptops. The styles are at the end of typography.css.
+===================================================================== */
+
+;(() => {
+  const phone = window.matchMedia("(max-width: 760px)");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const roomy = window.matchMedia("(min-height: 550px)");
+  let undo = [];
+
+  const make = (tag, className = "", parent = null) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (parent) parent.append(element);
+    return element;
+  };
+  const clamp = value => Math.min(1, Math.max(0, value));
+  const ramp = (value, from, to) => clamp((value - from) / (to - from));
+  const ease = t => t * t * (3 - 2 * t);
+  const mix = (a, b, t) => a + (b - a) * t;
+
+  /* ---------- NAME AND TITLE ----------
+     stage: the box the opening lives in. picture: what it opens with. */
+  const openings = [
+    { page: ".adam-page", stage: ".adam-hero-scroll", picture: ".adam-hero", old: ".adam-sticky-titles",
+      en: ["Adam"], ar: ["\u0622\u062f\u0645"] },
+    { page: ".about-page", stage: ".about-hero-scroll", picture: ".about-hero-image", old: ".about-sticky-title",
+      en: ["about"], ar: ["\u0639\u0646\u0651\u064a"] },
+    { page: "#heroImage", stage: ".hero-scroll", picture: "#heroImage", old: ".sticky-titles",
+      en: ["artist statement"], ar: ["\u0628\u064a\u0627\u0646 \u0627\u0644\u0641\u0646\u0627\u0646"] },
+    { page: ".lamp-page", stage: ".lamp-hero-scroll", picture: ".lamp-hero-media", old: ".lamp-sticky-titles",
+      en: ["Moroccan", "Lantern"], ar: ["\u0641\u0627\u0646\u0648\u0633", "\u0645\u063a\u0631\u0628\u064a"] },
+    { page: ".tazewell-page", stage: ".tz-opening-wrap", picture: ".tz-hero-image", old: ".tz-hero-title-wrap", logo: true },
+    { page: ".wayfinding-page", stage: ".hero", old: ".opening", en: ["Wayfinding", "System Design"] },
+    { page: ".paintings-page", stage: ".paintings-page", old: ".series-heading", long: true,
+      en: ["memory in", "derealization"], ar: ["\u0627\u0644\u0630\u0627\u0643\u0631\u0629 \u0641\u064a", "\u062d\u0627\u0644\u0629 \u062a\u0628\u062f\u062f \u0627\u0644\u0648\u0627\u0642\u0639"] }
+  ];
+
+  function block(opening, arabic) {
+    const box = make("div", "ph-block");
+    const title = opening.logo ? make("div", "ph-logo", box)
+      : opening.en ? make("div", "ph-title" + (opening.long ? " is-long" : ""), box) : null;
+    if (title) title.setAttribute("aria-hidden", "true");
+    if (opening.en) {
+      [["en", opening.en], ["ar", arabic ? opening.ar : null]].forEach(([lang, lines]) => {
+        const side = make("div", "", title);
+        if (lang === "ar") { side.lang = "ar"; side.dir = "rtl"; }
+        (lines || []).forEach(line => { make("span", "", side).textContent = line; });
+      });
+    }
+    return box;
+  }
+
+  function open(root) {
+    const opening = openings.find(item => root.querySelector(item.page));
+    if (!opening || root.querySelector(".ph-region")) return;
+    const stage = root.querySelector(opening.stage);
+    if (!stage) return;
+    const picture = opening.picture ? root.querySelector(opening.picture) : null;
+    root.querySelectorAll(opening.old || "none").forEach(item => item.classList.add("ph-original"));
+    stage.classList.add("ph-stage");
+
+    // The Arabic leaves with the picture, as it does on a laptop.
+    const titled = opening.en || opening.logo;
+    const parts = [];
+    const part = (region, arabic) => {
+      const track = make("div", "ph-track", region);
+      track.append(block(opening, arabic));
+      parts.push({ region, track });
+      return region;
+    };
+    const paper = make("div", "ph-region");
+    if (picture) {
+      picture.classList.add("ph-picture");
+      part(picture, true);
+      stage.append(paper);
+      if (titled) part(paper, false);
+    } else {
+      stage.prepend(part(paper, true));
+    }
+
+    const fit = () => {
+      const height = parts[0].track.firstChild.offsetHeight;
+      if (!picture) {
+        paper.style.height = parts[0].track.style.height = height + "px";
+        return;
+      }
+      // After the picture has gone, the title stays for a moment.
+      const rest = titled ? height + Math.round(window.innerWidth * .2) + 16 : 28;
+      paper.style.height = rest + "px";
+      parts.forEach(({ track }, i) => {
+        track.style.top = (i ? -picture.offsetHeight : 0) + "px";
+        track.style.height = picture.offsetHeight + rest + "px";
+      });
+    };
+    const sizes = new ResizeObserver(fit);
+    sizes.observe(picture || stage);
+    sizes.observe(parts[0].track.firstChild);
+    fit();
+    undo.push(() => {
+      sizes.disconnect();
+      parts.forEach(({ track }) => track.remove());
+      paper.remove();
+      if (picture) picture.classList.remove("ph-picture");
+      stage.classList.remove("ph-stage");
+      root.querySelectorAll(".ph-original").forEach(item => item.classList.remove("ph-original"));
+    });
+  }
+
+  /* ---------- LIGHT OR DARK ----------
+     A tiny copy of each picture is enough to know what suits it. */
+  const copies = new WeakMap();
+  function brightness(source, x, y, width, height) {
+    const film = source.tagName === "VIDEO";
+    const across = film ? source.videoWidth : source.naturalWidth;
+    if (!across || (film && source.readyState < 2)) return null;
+    const down = film ? source.videoHeight : source.naturalHeight;
+    const now = performance.now();
+    let copy = copies.get(source);
+    if (!copy || (film && now - copy.time > 400)) {
+      const canvas = make("canvas");
+      canvas.width = canvas.height = 24;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      context.fillStyle = "#f7f7f3";
+      context.fillRect(0, 0, 24, 24);
+      try {
+        context.drawImage(source, 0, 0, 24, 24);
+        copy = { time: now, data: context.getImageData(0, 0, 24, 24).data };
+      } catch { return null; }
+      copies.set(source, copy);
+    }
+    // The part of the picture that its frame really shows
+    const box = source.getBoundingClientRect();
+    const cover = getComputedStyle(source).objectFit === "cover";
+    const scale = cover ? Math.max(box.width / across, box.height / down) : 0;
+    const shownX = cover ? box.width / (across * scale) : 1, shownY = cover ? box.height / (down * scale) : 1;
+    const cell = (value, shown) => Math.min(23, Math.max(0, Math.floor(((1 - shown) / 2 + value * shown) * 24)));
+    let sum = 0, count = 0;
+    for (let row = cell(y, shownY); row <= cell(y + height, shownY); row++) {
+      for (let column = cell(x, shownX); column <= cell(x + width, shownX); column++) {
+        const i = (row * 24 + column) * 4;
+        sum += copy.data[i] * .299 + copy.data[i + 1] * .587 + copy.data[i + 2] * .114;
+        count++;
+      }
+    }
+    return sum / count / 255;
+  }
+  const suits = light => light === null || light < .7 ? "#fff" : "#111";
+
+  /* ---------- THE NAME ----------
+     Down: it leaves. A little way up: it comes back. */
+  function name(root) {
+    if (root.querySelector("#stage")) return;
+    const link = make("a", "ph-name", document.body);
+    link.href = "index.html";
+    const word = make("span", "", link);
+    word.textContent = "Fadi Azra";
+    const pictures = [...root.querySelectorAll("img, video")]
+      .filter(item => !item.closest(".ph-original, dialog, .painting-fullscreen, .paintings-gallery"));
+    const opening = root.querySelector(".ph-picture");
+    let last = window.scrollY, travel = 0, frame = 0, clock = null;
+
+    const seen = element => {
+      for (let item = element; item && item !== root; item = item.parentElement) {
+        if (item.style.visibility === "hidden" || (item.style.opacity !== "" && +item.style.opacity < .4)) return false;
+      }
+      return element.offsetWidth > 0;
+    };
+    function paint() {
+      frame = 0;
+      if (link.classList.contains("is-away")) return;
+      const box = word.getBoundingClientRect();
+      const middle = (box.left + box.right) / 2;
+      let under = null;
+      // The last one in the page is the one on top.
+      const candidates = opening ? [opening, ...pictures.filter(item => !opening.contains(item))] : pictures;
+      candidates.forEach(item => {
+        let { left, right, top, bottom } = item.getBoundingClientRect();
+        if (bottom <= box.top || top >= box.bottom || left > middle || right < middle) return;
+        const window_ = item.closest(".ph-cam");
+        if (window_) {
+          const edge = window_.getBoundingClientRect();
+          top = Math.max(top, edge.top);
+          bottom = Math.min(bottom, edge.bottom);
+          if (bottom <= box.top || top >= box.bottom) return;
+        }
+        if (seen(item)) under = { item, left, right, top, bottom };
+      });
+      link.classList.toggle("on-paper", !under && last > 40);
+      if (!under) link.classList.remove("is-light");
+      if (!under) {
+        word.style.setProperty("--from", "0%");
+        word.style.setProperty("--to", "0%");
+        return;
+      }
+      const { item, top, bottom } = under;
+      const full = item.getBoundingClientRect();
+      const percent = value => (clamp((value - box.top) / box.height) * 100).toFixed(1) + "%";
+      word.style.setProperty("--from", percent(top));
+      word.style.setProperty("--to", percent(bottom));
+      const color = item === opening ? "#fff" : suits(brightness(item,
+        clamp((box.left - full.left) / full.width), clamp((box.top - full.top) / full.height),
+        Math.min(1, box.width / full.width), Math.min(1, box.height / full.height)));
+      word.style.setProperty("--two", color);
+      link.classList.toggle("is-light", color === "#fff");
+    }
+    const ask = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    function moved() {
+      // The bounce at either end of a page is not a change of direction.
+      const end = document.documentElement.scrollHeight - window.innerHeight;
+      const now = Math.min(end, Math.max(0, window.scrollY));
+      const step = now - last;
+      last = now;
+      travel = step * travel > 0 ? travel + step : step || travel;
+      if (now < 8 || travel < -14) link.classList.remove("is-away");
+      else if (travel > 8) link.classList.add("is-away");
+      ask();
+    }
+    window.addEventListener("scroll", moved, { passive: true });
+    window.addEventListener("resize", ask);
+    window.addEventListener("load", ask);
+    clock = setInterval(ask, 500);
+    paint();
+    undo.push(() => {
+      window.removeEventListener("scroll", moved);
+      window.removeEventListener("resize", ask);
+      window.removeEventListener("load", ask);
+      clearInterval(clock);
+      cancelAnimationFrame(frame);
+      link.remove();
+    });
+  }
+
+  /* ---------- SECTIONS THAT HOLD STILL ----------
+     Lengths are counted in screens of scrolling. */
+  const STAY = .6, CHANGE = .42;
+  let holds = [], frame = 0, screen = { small: 0, large: 0 };
+
+  function measure() {
+    const probe = make("div", "", document.body);
+    probe.style.cssText = "position:fixed;top:0;visibility:hidden;pointer-events:none;height:100vh;height:100svh";
+    screen.small = probe.offsetHeight;
+    probe.style.height = "100lvh";
+    screen.large = probe.offsetHeight || screen.small;
+    probe.remove();
+  }
+
+  function hold(box, still, { length, layout, draw }) {
+    box.classList.add("ph-hold");
+    still.classList.add("ph-still");
+    const item = { box, layout, draw, length };
+    holds.push(item);
+    undo.push(() => {
+      holds = holds.filter(other => other !== item);
+      box.classList.remove("ph-hold");
+      still.classList.remove("ph-still");
+      box.style.height = "";
+    });
+  }
+
+  function place() {
+    measure();
+    holds.forEach(item => {
+      item.box.style.height = item.length * screen.small + screen.large + "px";
+      if (item.layout) item.layout();
+    });
+    drawAll();
+  }
+  function drawAll() {
+    frame = 0;
+    holds.forEach(item => {
+      const { top, bottom } = item.box.getBoundingClientRect();
+      if (bottom < -screen.large || top > screen.large * 2) return;
+      item.draw(-top / screen.small);
+    });
+  }
+  const request = () => { if (!frame) frame = requestAnimationFrame(drawAll); };
+
+  // The one way that things trade places, on every page
+  function appear(element, amount, y = 0) {
+    const shown = amount > .001;
+    element.style.opacity = amount;
+    element.style.visibility = shown ? "visible" : "hidden";
+    element.style.translate = y ? "0 " + y.toFixed(1) + "px" : "none";
+    if (element.inert === shown) element.inert = !shown;
+  }
+  // How present something is that stays from one moment to another
+  const presence = (at, from, to) => {
+    const inside = from === null ? 1 : ramp(at, from - CHANGE * .55, from);
+    const outside = to === null ? 0 : ramp(at, to, to + CHANGE * .55);
+    return { amount: inside * (1 - outside), y: 20 * (1 - inside) - 18 * outside };
+  };
+  function tidy(elements) {
+    undo.push(() => elements.forEach(element => {
+      element.removeAttribute("style");
+      element.inert = false;
+      element.classList.remove("ph-beat");
+    }));
+  }
+
+  // Everything in a scene must fit on the screen, on small phones too.
+  function fitText(element) {
+    element.style.zoom = "";
+    let size = 1;
+    const content = () => [...element.children].reduce((sum, child) => {
+      const style = getComputedStyle(child);
+      return sum + child.offsetHeight + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
+    }, 0) * size;
+    while (content() > screen.small - 40 && size > .74) {
+      size -= .03;
+      [...element.children].forEach(child => { child.style.zoom = size; });
+    }
+  }
+
+  function sequence(box, still, beats, extra = null, lengths = null) {
+    beats.forEach(beat => beat.classList.add("ph-beat"));
+    tidy(beats);
+    const times = [];
+    let at = 0;
+    beats.forEach((beat, i) => {
+      const stay = lengths ? lengths[i] : STAY;
+      times.push([i ? at : null, i < beats.length - 1 ? at + stay : null, at]);
+      at += stay + CHANGE;
+    });
+    hold(box, still, {
+      length: at - CHANGE,
+      layout: () => beats.forEach(fitText),
+      draw: now => {
+        beats.forEach((beat, i) => {
+          const { amount, y } = presence(now, times[i][0], times[i][1]);
+          appear(beat, amount, y);
+        });
+        if (extra) extra(now, times);
+      }
+    });
+  }
+
+  /* ---------- HOME ----------
+     Previews take turns by themselves, because a finger cannot hover.
+     One tap opens a project. */
+  function home(root) {
+    const stage = root.querySelector("#stage");
+    if (!stage) return;
+    const events = new AbortController();
+    const on = (target, type, run, options = {}) =>
+      target.addEventListener(type, run, { ...options, signal: events.signal });
+    const hover = (element, inside) => {
+      if (!element) return;
+      element.dispatchEvent(new MouseEvent(inside ? "mouseenter" : "mouseleave"));
+      stage.querySelectorAll(".name-connection").forEach(arrow => {
+        const length = arrow.querySelector("line").getAttribute("x2");
+        if (+length) arrow.style.setProperty("--len", Math.ceil(length) + 1);
+      });
+    };
+    // The name takes the color that suits each picture.
+    const cards = [...stage.querySelectorAll(".preview-card")];
+    const colors = cards.map(card => card.dataset.nameColor);
+    const suit = card => {
+      const image = card.querySelector("img");
+      const light = image && brightness(image, .28, .4, .44, .2);
+      if (light) card.dataset.nameColor = suits(light) === "#fff" ? "light" : "dark";
+    };
+    cards.forEach(card => {
+      suit(card);
+      const image = card.querySelector("img");
+      if (image) on(image, "load", () => suit(card));
+    });
+    undo.push(() => cards.forEach((card, i) => { card.dataset.nameColor = colors[i]; }));
+    const label = (row, side) => stage.querySelector(".axis-row." + row + " .axis-label." + side);
+    const mode = () => stage.classList.contains("info-mode") ? "info"
+      : stage.classList.contains("revealed") ? "projects" : "closed";
+    let now = mode(), turn = null, shown = null, index = 0, hint = null, waiting = null, touch = null;
+
+    function show(element) {
+      if (shown) {
+        shown.classList.remove("ph-now");
+        hover(shown, false);
+      }
+      shown = element;
+      if (shown) {
+        shown.classList.add("ph-now");
+        hover(shown, true);
+      }
+    }
+
+    function rest() {
+      clearTimeout(turn);
+      show(null);
+    }
+
+    function next() {
+      if (!stage.isConnected) return;
+      const info = now === "info";
+      const arabic = stage.classList.contains(info ? "info-ar" : "lang-ar");
+      const items = [...stage.querySelectorAll(info
+        ? ".info-nav." + (arabic ? "ar" : "en") + " .info-link"
+        : ".project." + (arabic ? "ar" : "en"))];
+      if (index >= items.length) {
+        // One round in English, the next in Arabic.
+        index = 0;
+        const [from, to] = info ? ["info-en", "info-ar"] : ["lang-en", "lang-ar"];
+        stage.classList.toggle(from, arabic);
+        stage.classList.toggle(to, !arabic);
+        next();
+        return;
+      }
+      show(items[index++]);
+      turn = setTimeout(next, 2700);
+    }
+
+    function change() {
+      const state = mode();
+      if (state === now) return;
+      now = state;
+      index = 0;
+      rest();
+      clearTimeout(hint);
+      if (state === "closed") invite(4200);
+      else if (!calm.matches) turn = setTimeout(next, 900);
+    }
+    const watch = new MutationObserver(change);
+    watch.observe(stage, { attributes: true, attributeFilter: ["class"] });
+
+    // While nothing is open, the lines draw now and then to show the way in.
+    function invite(delay, row = "top") {
+      if (calm.matches) return;
+      hint = setTimeout(() => {
+        const start = label(row, "en");
+        hover(start, true);
+        hint = setTimeout(() => {
+          hover(start, false);
+          invite(row === "top" ? 700 : 5200, row === "top" ? "bottom" : "top");
+        }, 1500);
+      }, delay);
+    }
+
+    function press(element) {
+      const axis = element.matches(".axis-label") ? element : null;
+      if (!axis || now !== "closed" || calm.matches) {
+        rest();
+        element.click();
+        return;
+      }
+      if (waiting) return;
+      // The arrow reaches across and leaves. Only then do the titles arrive.
+      clearTimeout(hint);
+      ["top", "bottom"].forEach(row => ["en", "ar"].forEach(side => {
+        if (label(row, side) !== axis) hover(label(row, side), false);
+      }));
+      hover(axis, true);
+      stage.classList.toggle("lang-ar", axis.matches(".ar"));
+      stage.classList.toggle("lang-en", !axis.matches(".ar"));
+      waiting = setTimeout(() => {
+        hover(axis, false);
+        waiting = setTimeout(() => {
+          waiting = null;
+          axis.click();
+        }, 480);
+      }, 680);
+    }
+
+    // Answer the finger directly. Phones otherwise treat a first tap as a hover.
+    on(stage, "touchstart", event => {
+      const point = event.touches[0];
+      touch = event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
+    }, { passive: true });
+    on(stage, "touchend", event => {
+      const point = event.changedTouches[0];
+      const target = event.target instanceof Element &&
+        event.target.closest(".axis-label, .project, .info-link, .identity-button");
+      if (!touch || !target || Math.hypot(point.clientX - touch.x, point.clientY - touch.y) > 14) return;
+      event.preventDefault();
+      press(target);
+    }, { passive: false });
+
+    if (now === "closed") invite(1400);
+    else if (!calm.matches) turn = setTimeout(next, 900);
+    undo.push(() => {
+      events.abort();
+      watch.disconnect();
+      [turn, hint, waiting].forEach(clearTimeout);
+    });
+  }
+
+  /* ---------- PAINTINGS ----------
+     Swipe along the strip. A tap fills the screen, a tap returns. */
+  function paintings(root) {
+    const page = root.querySelector(".paintings-page.mode-strip");
+    if (!page) return;
+    const events = new AbortController();
+    const on = (target, type, run, options = {}) => target.addEventListener(type, run, { ...options, signal: events.signal });
+    const gallery = page.querySelector(".paintings-gallery");
+    const slides = [...page.querySelectorAll(".painting-slide")];
+    const meta = page.querySelector(".painting-meta");
+    const full = page.querySelector(".painting-fullscreen");
+    const image = full.querySelector("img");
+    let current = -1, timer = null;
+    const write = index => {
+      meta.children[0].textContent = slides[index].dataset.title || "";
+      meta.children[1].textContent = slides[index].dataset.details || "";
+      meta.classList.remove("is-changing");
+    };
+    const follow = () => {
+      const middle = gallery.scrollLeft + gallery.clientWidth / 2;
+      const away = slides.map(slide => Math.abs(slide.offsetLeft + slide.offsetWidth / 2 - middle));
+      const index = away.indexOf(Math.min(...away));
+      if (index === current) return;
+      clearTimeout(timer);
+      if (current < 0) write(index);
+      else {
+        meta.classList.add("is-changing");
+        timer = setTimeout(write, 180, index);
+      }
+      current = index;
+    };
+    on(gallery, "scroll", follow, { passive: true });
+    follow();
+    on(gallery, "click", event => {
+      const painting = event.target.closest(".painting-image");
+      if (!painting) return;
+      event.stopImmediatePropagation();
+      image.src = painting.currentSrc || painting.src;
+      image.alt = painting.alt;
+      full.classList.toggle("is-wide", painting.naturalWidth > painting.naturalHeight);
+      full.classList.add("open");
+      full.setAttribute("aria-hidden", "false");
+    }, { capture: true });
+    on(full, "click", event => {
+      event.stopImmediatePropagation();
+      full.classList.remove("open");
+      full.setAttribute("aria-hidden", "true");
+    }, { capture: true });
+    undo.push(() => {
+      events.abort();
+      clearTimeout(timer);
+      full.classList.remove("open", "is-wide");
+    });
+  }
+
+  /* Phones only start a film by themselves when it is silent. If a phone
+     still refuses, the first frame shows and the first touch starts it. */
+  function films(root) {
+    const events = new AbortController();
+    root.querySelectorAll("video[autoplay]").forEach(film => {
+      film.muted = film.defaultMuted = true;
+      film.playsInline = true;
+      if (calm.matches) return;
+      film.play().catch(() => {
+        if (events.signal.aborted || !film.paused) return;
+        const source = film.querySelector("source");
+        if (source && !film.src) {
+          film.preload = "auto";
+          film.src = source.src + "#t=0.01";
+        }
+        document.addEventListener("touchend", () => film.play().catch(() => {}), { once: true, signal: events.signal });
+      });
+    });
+    undo.push(() => events.abort());
+  }
+
+  /* The tall lantern film, made for phones */
+  function tallFilm(root) {
+    const film = root.querySelector(".lamp-hero-media video");
+    if (!film) return;
+    const play = () => { if (!calm.matches) film.play().catch(() => {}); };
+    const back = () => {
+      film.removeAttribute("src");
+      film.load();
+      play();
+    };
+    film.addEventListener("error", back, { once: true });
+    film.src = "video/lamp-phone.mp4";
+    play();
+    undo.push(() => film.removeEventListener("error", back));
+  }
+
+  /* ---------- LANTERN ----------
+     The description gives way to the drawings, then the sheets go by. */
+  function lantern(root) {
+    const story = root.querySelector(".lamp-story");
+    if (!story) return;
+    const text = story.querySelector(".lamp-intro-text");
+    const parts = [...text.children];
+    const groups = [parts.slice(0, 2), parts.slice(2)].map(items => {
+      const group = make("div");
+      items[0].before(group);
+      group.append(...items);
+      return group;
+    });
+    text.classList.add("is-visible");
+    const content = story.querySelector(".lamp-gallery-content");
+    const track = story.querySelector(".lamp-sheet-track");
+    const sheets = track.children.length;
+    const stay = .34, move = .5;
+    undo.push(() => {
+      groups.forEach(group => group.replaceWith(...group.childNodes));
+      track.style.transform = "";
+    });
+    sequence(story, story.querySelector(".lamp-story-stage"), [...groups, content], (now, times) => {
+      const at = now - times[2][2];
+      let place = 0;
+      for (let i = 1; i < sheets; i++) place += ease(ramp(at, i * stay + (i - 1) * move, i * (stay + move)));
+      const step = track.children[1].offsetLeft - track.children[0].offsetLeft;
+      track.style.transform = "translate3d(" + (-place * step).toFixed(1) + "px,0,0)";
+    }, [STAY, STAY, sheets * stay + (sheets - 1) * move]);
+  }
+
+  /* ---------- TAZEWELL ---------- */
+  function tazewell(root) {
+    root.querySelectorAll(".tz-scene").forEach(scene => {
+      const still = scene.querySelector(".tz-scene-stage");
+      sequence(scene, still, [...still.children]);
+    });
+    room(root);
+  }
+
+  // The view starts with the whole room, then goes to what each note is about.
+  function room(root) {
+    const story = root.querySelector(".tz-room3-story");
+    if (!story) return;
+    const figure = story.querySelector(".tz-room3");
+    const notes = [...figure.querySelectorAll(".tz-callout")];
+    // The picture is 177.78 wide and 100 high. Each view: its middle, and
+    // its arrow from the note to the place.
+    const views = [
+      { x: 74, from: [58, 97], bend: [54, 76, 61, 54], to: [73, 41] },
+      { x: 121, from: [133, 97], bend: [139, 86, 131, 74], to: [118, 66] },
+      { x: 82, from: [66, 97], bend: [61, 76, 68, 58], to: [81, 47] }
+    ];
+    const tip = ({ bend, to }) => {
+      const angle = Math.atan2(to[1] - bend[3], to[0] - bend[2]);
+      const end = turn => (to[0] - 2.8 * Math.cos(angle + turn)).toFixed(1) + " " + (to[1] - 2.8 * Math.sin(angle + turn)).toFixed(1);
+      return "M" + end(.5) + "L" + to.join(" ") + "L" + end(-.5);
+    };
+    const camera = make("div", "ph-cam", figure);
+    const picture = make("div", "ph-move", camera);
+    const image = make("img", "", picture);
+    image.src = figure.querySelector("img").src;
+    image.alt = figure.querySelector("img").alt;
+    picture.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 177.78 100" aria-hidden="true">' + views.map(view =>
+      '<path class="ph-line" pathLength="1" d="M' + view.from.join(" ") + "C" + view.bend.join(" ") + " " + view.to.join(" ") +
+      '"/><path class="ph-tip" d="' + tip(view) + '"/>').join("") + "</svg>");
+    const lines = [...picture.querySelectorAll(".ph-line")], tips = [...picture.querySelectorAll(".ph-tip")];
+    tidy(notes);
+    undo.push(() => camera.remove());
+    let width = 0, height = 0;
+    const first = .35, each = 1.05, go = .4;
+    hold(story, story.querySelector(".tz-room3-sticky"), {
+      length: first + each * 3 - .12,
+      layout: () => {
+        width = window.innerWidth;
+        height = Math.min(screen.small * .58, width * 1.14);
+        const card = Math.max(...notes.map(note => note.offsetHeight));
+        const top = Math.max(16, (screen.small - height - card + 18) / 2);
+        camera.style.cssText = "top:" + top + "px;height:" + height + "px";
+        picture.style.width = height * 1.7778 + "px";
+        picture.style.height = height + "px";
+        figure.style.setProperty("--card-top", top + height - 18 + "px");
+      },
+      draw: now => {
+        // Whole room: as wide as the screen, in the middle of the window.
+        const whole = width / (height * 1.7778);
+        let x = 0, y = height * (1 - whole) / 2, scale = whole;
+        views.forEach((view, i) => {
+          const begin = first + i * each;
+          const t = ease(ramp(now, begin, begin + go));
+          const left = Math.min(0, Math.max(width - height * 1.7778, width / 2 - view.x * height / 100));
+          x = mix(x, left, t);
+          y = mix(y, 0, t);
+          scale = mix(scale, 1, t);
+          const leaving = i < 2 ? ramp(now, begin + each - .1, begin + each + .08) : 0;
+          lines[i].style.strokeDashoffset = 1 - ramp(now, begin + go, begin + go + .28);
+          lines[i].style.opacity = 1 - leaving;
+          tips[i].style.opacity = ramp(now, begin + go + .26, begin + go + .3) * (1 - leaving);
+          const enter = ramp(now, begin + go - .12, begin + go + .1);
+          appear(notes[i], enter * (1 - leaving), 20 * (1 - enter) - 18 * leaving);
+        });
+        picture.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + scale.toFixed(4) + ")";
+      }
+    });
+    undo.push(() => figure.style.removeProperty("--card-top"));
+  }
+
+  /* ---------- WAYFINDING ----------
+     The scenes themselves come from wayfinding.js, as on a laptop. */
+  function wayfinding(root) {
+    const page = root.querySelector(".wayfinding-page");
+    if (!page) return;
+    const charts = [...page.querySelectorAll(".tree .chart")];
+    charts.forEach((chart, i) => {
+      const map = tallMap(i === 1);
+      chart.append(map);
+      const scene = chart.closest(".scene");
+      const look = () => { if (scene.classList.contains("show-tree")) chart.classList.add("is-drawn"); };
+      const watch = new MutationObserver(look);
+      watch.observe(scene, { attributes: true, attributeFilter: ["class"] });
+      look();
+      undo.push(() => { watch.disconnect(); map.remove(); chart.classList.remove("is-drawn"); });
+    });
+    if (still()) page.querySelectorAll(".notebook").forEach(notebook);
+  }
+
+  // Sit with a page of notes. It moves up and its words arrive. Then the next.
+  function notebook(box) {
+    const area = box.querySelector(".sheets"), words = box.querySelector(".observations");
+    const sheets = [...box.querySelectorAll(".sheet")], articles = [...words.querySelectorAll("article")];
+    const stage = make("div");
+    area.before(stage);
+    stage.append(area, words);
+    tidy([...sheets, ...articles, words]);
+    undo.push(() => stage.replaceWith(...stage.childNodes));
+    const look = .42, lift = .38, read = .62, each = look + lift + read + CHANGE;
+    let sizes = [];
+    hold(box, stage, {
+      length: each * sheets.length - CHANGE,
+      layout: () => {
+        const width = window.innerWidth, high = screen.small;
+        articles.forEach(article => { article.style.zoom = ""; });
+        sizes = sheets.map((sheet, i) => {
+          const image = sheet.querySelector("img");
+          const ratio = (image.getAttribute("width") || image.naturalWidth || 612) /
+            (image.getAttribute("height") || image.naturalHeight || 792);
+          const caption = sheet.querySelector("figcaption") ? 34 : 0;
+          const big = Math.min(width * .88, (high - 80 - caption) * ratio);
+          let zoom = 1;
+          const least = ratio > 1 ? big / ratio : high * .27;
+          while (articles[i].offsetHeight * zoom > high - 64 - least && zoom > .8) {
+            zoom -= .03;
+            articles[i].style.zoom = zoom;
+          }
+          const text = articles[i].getBoundingClientRect().height;
+          const small = Math.min(big / ratio, high * .5, high - text - 68);
+          const top = Math.max(20, (high - small - text - 28) / 2);
+          sheet.style.setProperty("--sheet-w", big + "px");
+          sheet.style.setProperty("--sheet-x", (width - big) / 2 + "px");
+          return { from: (high - big / ratio - caption) / 2, to: top, scale: small / (big / ratio), words: top + small + 28 };
+        });
+      },
+      draw: now => {
+        sheets.forEach((sheet, i) => {
+          const begin = i * each, size = sizes[i];
+          const { amount, y } = presence(now, i ? begin : null, i < sheets.length - 1 ? begin + each - CHANGE : null);
+          const t = ease(ramp(now, begin + look, begin + look + lift));
+          appear(sheet, amount, y);
+          sheet.style.pointerEvents = amount > .5 ? "auto" : "none";
+          sheet.style.setProperty("--sheet-y", mix(size.from, size.to, t).toFixed(1) + "px");
+          sheet.style.setProperty("--sheet-s", mix(1, size.scale, t).toFixed(4));
+          sheet.style.setProperty("--sheet-caption", 1 - ramp(t, 0, .3));
+          sheet.classList.toggle("ph-lit", amount > .9);
+          const enter = ramp(now, begin + look + lift * .5, begin + look + lift * 1.05);
+          articles[i].style.top = size.words + "px";
+          appear(articles[i], enter * amount, 20 * (1 - enter) + y);
+        });
+      }
+    });
+    words.style.setProperty("--words-top", "0px");
+  }
+
+  /* The same boxes and connections, stacked for a tall screen */
+  function tallMap(mobile) {
+    const ns = "http://www.w3.org/2000/svg";
+    const colors = {start:'#e4ebff', plan:'#ffbdb4', pink:'#ffe1dc', way:'#fff0bf', pale:'#fff5d9', amenity:'#e3f1ec', note:'#c9fb80'};
+    const add = (tag, attributes, parent) => {
+      const element = document.createElementNS(ns, tag);
+      Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+      if (parent) parent.append(element);
+      return element;
+    };
+    const svg = add("svg", { viewBox: "0 0 360 620", class: "ph-map", role: "img", "aria-label": mobile
+      ? "Early mobile flow. Resume a plan or find a starting point using the last stop, a known exhibit, or a landmark on the current floor."
+      : "Early kiosk flow. Pick interests and review a plan, or choose a destination and route preference. Both paths lead to the phone." });
+    const routes = add("g", { stroke: "#7c8077", "stroke-width": 1.15, fill: "none", "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    const boxes = add("g", { "font-family": "Helvetica Neue,Arial,sans-serif", fill: "#23241f", "text-anchor": "middle" }, svg);
+    const nodes = {};
+    function note(id, x, y, w, h, color, title, step, size = 17) {
+      const group = add("g", { transform: "translate(" + x + " " + y + ")", "data-i": step, style: "--i:" + step * 9 }, boxes);
+      nodes[id] = { x, y, w, h };
+      add("rect", { x: -w / 2, y: -h / 2, width: w, height: h, rx: 2, fill: colors[color], stroke: "#514f42", "stroke-opacity": .26 }, group);
+      const lines = title.split("|"), gap = size * 1.13;
+      lines.forEach((line, i) => {
+        add("text", { y: gap * (i - (lines.length - 1) / 2) + size * .34, "font-size": size }, group).textContent = line;
+      });
+    }
+    function line(d, step) {
+      add("path", { d, pathLength: 1, "stroke-dasharray": "1 1", "data-i": step, style: "--i:" + (step * 9 - 5) }, routes);
+    }
+    function connect(from, to, step, at) {
+      const a = nodes[from], b = nodes[to], end = b.y - b.h / 2, start = a.y + a.h / 2;
+      const middle = at ?? (start + end) / 2;
+      line("M" + a.x + " " + start + " V" + middle + " H" + b.x + " V" + end, step);
+    }
+    const split = (root, items, step, at) => items.forEach(id => connect(root, id, step, at));
+    const merge = (items, root, step, at) => items.forEach(id => connect(id, root, step, at));
+    if (!mobile) {
+      note('k',62,34,96,44,'start','Kiosk',0,20);
+      note('n',242,34,226,58,'note','Keep a back button on every screen.|Show closures and timed events.|Reset the kiosk when the visitor leaves.',1.6,11);
+      line('M110 34H129',1.6);
+      note('p',90,112,162,38,'plan','Plan your visit',1,17);
+      note('w',270,112,162,38,'way','Find your way',1,17);
+      split('k',['p','w'],1,80);
+      note('r',90,168,162,34,'pink','Recommend exhibits',2,13.5);
+      note('l',270,168,162,40,'pale','Use the kiosk as|the starting point',2,13);
+      connect('p','r',2);connect('w','l',2);
+      // A single line runs down between the six interests.
+      line('M90 185V358',3);
+      ['Family|Favorites','The Human|Experience','Space &|Innovation','Earth &|Environment','Transportation|& Engineering','Must-Sees'].forEach((title,i)=>
+        note('c'+i,i%2?132.5:47.5,220+48*(i>>1),79,40,'pink',title,3+i*.055,11));
+      note('it',90,380,162,44,'pink','A personalized route|for the day',4.25,13);
+      note('rv',90,450,162,44,'pink','Review, save or|remove stops',5.4,13);
+      note('qr',90,590,162,46,'plan','Scan to take the|plan with you',7,13.5);
+      connect('it','rv',5.4);connect('rv','qr',7);
+      // Destinations and their follow-ups leave one line and join another.
+      const rows=[218,262,308,362];
+      line('M194 188V362',3);
+      rows.forEach((y,i)=>{
+        line('M194 '+y+'H201',3+.07*i);
+        line('M'+(i?350:264)+' '+y+'H356',i?5:4.4);
+        if(i)line('M264 '+y+'H268',4);
+        note('d'+i,232.5,y,63,30,i===3?'amenity':'way',['Exit','Parking','Exhibit','Amenities'][i],3+.07*i,12);
+    });
+      line('M356 218V396H270V408',5);
+      note('park',309,262,82,34,'pale','A, B, C or|skip this step',4,11);
+      note('ex',309,308,82,34,'pale','Type a name,|select an exhibit',4,10);
+      ['Restrooms','Coat check','Food'].forEach((t,i)=>note('am'+i,309,342+20*i,82,17,'amenity',t,4,11));
+      note('a',270,428,162,40,'pale','Would you like an|accessible route?',5,13);
+      note('an',270,484,162,38,'note','If yes, take the elevator|between floors.',5.2,11.5);
+      line('M270 448V465',5.2);
+      note('dir',270,536,162,32,'pale','Show the route',6,13.5);
+      note('scan',270,590,162,46,'way','Scan for directions|on the phone',7,13.5);
+      line('M270 503V520',6);connect('dir','scan',7);
+    } else {
+      note('m',62,34,96,44,'start','Mobile',0,20);
+      note('back',242,34,204,46,'note','Keep \u201cBack\u201d and \u201cI\u2019m lost\u201d|within reach.',1.5,12.5);
+      line('M110 34H140',1.5);
+      note('p',90,112,162,38,'plan','My plan',1,17);
+      note('w',270,112,162,38,'way','Find your way',1,17);
+      split('m',['p','w'],1,80);
+      note('s0',46,186,74,64,'pink','Start|visit',2,12.5);
+      note('s1',132,170,82,32,'pink','Continue visit',2.09,11);
+      note('s2',132,206,82,32,'pink','Complete stop',2.18,11);
+      split('p',['s0','s1'],2,143);
+      line('M90 143H178V206H173',2);
+      note('first',46,276,74,60,'pink','Directions|to the first|stop',3,12);
+      note('stop',132,276,82,60,'pink','Show the|current stop',3,12);
+      connect('s0','first',3);connect('s2','stop',3);
+      line('M91 170H87V234H132',3);
+      note('next',90,352,162,44,'pink','Continue to the|next stop',4,13);
+      merge(['first','stop'],'next',4);
+      note('ticket',90,424,162,44,'note','Does the exhibit need|a separate ticket?',4.4,12.5);
+      connect('next','ticket',4.4);
+      note('scan',90,498,166,48,'note','Start from the kiosk where|the visitor scanned the code.',4.7,11.5);
+      connect('ticket','scan',4.7);
+      note('here',270,170,162,38,'way','Where are you now?',2,15);
+      connect('w','here',2);
+      note('n',270,234,162,66,'note','Keep My Plan available. If|someone goes off track, how|can I update the plan|without losing it?',2.3,11.5);
+      line('M270 189V201',2.3);
+      note('new',227,310,77,44,'pale','Start from a|new location',3,11);
+      note('last',313,310,77,44,'pale','Start from my|last stop',3.2,11);
+      line('M270 267V277H227V288',3);line('M270 277H313V288',3);
+      note('name',227,372,77,40,'pale','I know|the exhibit',4,12);
+      note('unsure',313,372,77,40,'way','I\u2019m not|sure',4.3,12.5);
+      split('new',['name','unsure'],4,342);
+      note('where',227,436,77,40,'pale','Where are|you going?',5,12);
+      note('go',227,500,77,40,'pale','Get|directions',6,12);
+      connect('name','where',5);connect('where','go',6);
+      note('fl',313,436,77,40,'pale','Which level|are you on?',5,12);
+      connect('unsure','fl',5);
+      line('M313 456V541',7);
+      ['Entry Hall','Lower','Main','Balcony'].forEach((t,i)=>note('fl'+i,313,472+20*i,77,17,'pale',t,6+.06*i,11));
+      line('M313 541V550H270V556',7);
+      note('see',270,587,166,60,'way','What can you see?|Pick a nearby landmark|or look up an exhibit.',7,12.5);
+    }
+    return svg;
+  }
+
+  /* The next project shows its picture when it reaches the middle. */
+  function nextProject(root) {
+    const link = root.querySelector(".project-nav__next");
+    if (!link) return;
+    const film = link.querySelector("video");
+    const watch = new IntersectionObserver(([entry]) => {
+      link.classList.toggle("is-near", entry.isIntersecting);
+      if (!film) return;
+      if (entry.isIntersecting && !calm.matches) film.play().catch(() => {});
+      else film.pause();
+    }, { rootMargin: "0px 0px -24% 0px", threshold: .95 });
+    watch.observe(link.querySelector(".project-nav__title"));
+    if (film) film.preload = "auto";
+    undo.push(() => { watch.disconnect(); link.classList.remove("is-near"); });
+  }
+
+  /* ---------- START ---------- */
+  const still = () => roomy.matches && !calm.matches;
+  function clear() {
+    undo.reverse().forEach(run => run());
+    undo = [];
+    holds = [];
+  }
+  function start() {
+    clear();
+    const root = document.getElementById("swup");
+    if (!root || !phone.matches) return;
+    [open, home, paintings, films, tallFilm, still() && lantern, still() && tazewell, wayfinding, nextProject, name].forEach(run => {
+      try { if (run) run(root); } catch (error) { console.error(error); }
+    });
+    if (!holds.length) return;
+    let width = window.innerWidth;
+    const resize = () => {
+      // The browser bar coming and going is not a new size.
+      if (window.innerWidth === width) { request(); return; }
+      width = window.innerWidth;
+      place();
+    };
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", resize);
+    window.addEventListener("load", place);
+    if (document.fonts) document.fonts.ready.then(() => { if (holds.length) place(); });
+    undo.push(() => {
+      window.removeEventListener("scroll", request);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("load", place);
+      cancelAnimationFrame(frame);
+      frame = 0;
+    });
+    place();
+  }
+
+  swup.hooks.before("content:replace", clear);
+  swup.hooks.on("page:view", start);
+  [phone, calm, roomy].forEach(query => query.addEventListener("change", start));
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
+})();

@@ -170,3 +170,618 @@
     }
   }
 }
+
+/* The film's laurels keep to the bottom right corner on every screen,
+   however the poster behind them is cropped. */
+.adam-hero::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  right: 2.7vw;
+  bottom: max(28px, 2.7vw);
+  width: 45.4vw;
+  aspect-ratio: 1213 / 181;
+  background: url("images/adam-laurels.png") center / contain no-repeat;
+  filter: drop-shadow(0 0 7px rgb(0 0 0 / .45));
+  pointer-events: none;
+}
+
+/* =====================================================================
+   PHONES
+   Everything below is inside a phone-only query. Laptops never use it.
+
+   - Every page with a picture opens with it, and the title sits on it in
+     white. The edge of the picture turns the title black as it passes.
+   - The name goes away when you scroll down and comes back when you
+     scroll up. It is white or black, whichever suits what is under it.
+   - The sections that hold still on a laptop hold still here too, and
+     they all trade places in the same way.
+   - Every picture and every line of text shares one column.
+===================================================================== */
+
+.ph-region, .ph-map, .ph-cam { display: none; }
+
+@media (max-width: 760px) {
+
+  :root {
+    --edge: 6vw;
+    --col: calc(100vw - 2 * var(--edge));
+    --portfolio-caption: 15px;
+    --ph-title: clamp(23px, 7.7vw, 42px);
+    --ph-text: 18px;
+  }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  a, button { -webkit-tap-highlight-color: transparent; }
+
+  /* ---------- NAME AND TITLE ---------- */
+
+  html body #fadi-site-home-link { display: none !important; }
+
+  .ph-stage { position: relative; isolation: isolate; }
+  /* The picture and the paper under it each show their own copy of the
+     title, cut off exactly at the edge, in the same place. */
+  .ph-region { position: relative; display: block; clip-path: inset(0); color: #111; }
+  .ph-picture { position: relative !important; overflow: visible !important; clip-path: inset(0); }
+  .ph-track { position: absolute; z-index: 3; left: 0; width: 100%; pointer-events: none; }
+  .ph-block { position: sticky; top: 0; padding: 76px var(--edge) 18px; }
+  .ph-picture .ph-block { color: #fff; }
+  .ph-picture .ph-block::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -70px;
+    background: linear-gradient(rgb(0 0 0 / .42) 40%, rgb(0 0 0 / 0));
+  }
+  html body .ph-name {
+    position: fixed;
+    z-index: 900;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    display: block;
+    padding: 9px 18px;
+    font: 400 23px/1.2 Georgia, "Times New Roman", serif;
+    text-decoration: none;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    transition: opacity .3s ease, translate .3s ease;
+  }
+  .ph-name > span {
+    color: transparent;
+    background: linear-gradient(var(--one, #111) var(--from, 0%), var(--two, #111) var(--from, 0%) var(--to, 100%), var(--one, #111) var(--to, 100%));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  /* A soft shade keeps white letters readable on a bright spot. */
+  .ph-name.is-light > span { filter: drop-shadow(0 0 5px rgb(0 0 0 / .4)); }
+  #stage .identity-button.name-light { text-shadow: 0 0 10px rgb(0 0 0 / .5), 0 0 3px rgb(0 0 0 / .3); }
+  .ph-name.is-away { opacity: 0; translate: 0 -14px; pointer-events: none; }
+  /* Words that pass behind the name melt into the paper. */
+  .ph-name::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: calc(-14px - env(safe-area-inset-top, 0px));
+    width: 100vw;
+    height: calc(76px + env(safe-area-inset-top, 0px));
+    background: linear-gradient(#f7f7f3 68%, rgb(247 247 243 / 0));
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity .2s ease;
+    pointer-events: none;
+  }
+  .ph-name.on-paper::before { opacity: 1; }
+  .ph-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font: 400 var(--ph-title)/1.05 "Times New Roman", Times, serif;
+  }
+  .ph-title span { display: block; white-space: nowrap; }
+  .ph-title [lang="ar"] {
+    font-size: .92em;
+    font-family: "Geeza Pro", "Noto Naskh Arabic", Arial, sans-serif;
+    line-height: 1.141;
+    text-align: right;
+  }
+  .ph-title.is-long [lang="ar"] { font-size: .8em; line-height: 1.3125; }
+  .ph-logo {
+    display: block;
+    width: min(56vw, 250px);
+    aspect-ratio: 295 / 74;
+    background: currentColor;
+    -webkit-mask: url("images/griffin-msi-logo.svg") left center / contain no-repeat;
+    mask: url("images/griffin-msi-logo.svg") left center / contain no-repeat;
+  }
+  /* The original titles stay for screen readers. */
+  #swup .ph-original {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    animation: none !important;
+  }
+
+  /* ---------- SECTIONS THAT HOLD STILL ---------- */
+
+  .ph-hold { position: relative; }
+  #swup .ph-still {
+    position: sticky !important;
+    top: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100lvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    overflow: clip !important;
+  }
+  /* One place on the screen that everything in a scene shares */
+  #swup .ph-beat {
+    position: absolute !important;
+    inset: 0 auto auto var(--edge) !important;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    width: var(--col) !important;
+    height: 100vh !important;
+    height: 100svh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    animation: none !important;
+  }
+
+  /* Text that rises into view, the same on every page */
+  #swup [data-reveal] {
+    transition: opacity .7s ease, transform .9s cubic-bezier(.2,.75,.2,1);
+  }
+
+  /* ---------- HOME ---------- */
+
+  body:has(#stage) { overflow: hidden; overscroll-behavior: none; }
+  #swup #stage {
+    --preview-height: clamp(150px, 36svh, 290px);
+    height: 100vh;
+    height: 100svh;
+    min-height: 440px;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Both arrows leave from the same point, 18px from the word. */
+  #stage .axis-row { left: var(--edge); right: var(--edge); gap: 18px; }
+  #stage .axis-row.top { top: 26px; }
+  #stage .axis-row.bottom { bottom: 26px; }
+  #stage .axis-label { position: relative; font-size: 21px; }
+  #stage .axis-label::before { content: ""; position: absolute; inset: -14px -22px; }
+  #stage .axis-line, #stage .name-connection { display: block; }
+  /* The arrows are uncovered, not stretched, so the tip keeps its shape. */
+  #stage .axis-line { transform: none !important; clip-path: inset(-8px 100% -8px -4px); transition: none; }
+  #stage .axis-row.dir-left .axis-line { clip-path: inset(-8px -4px -8px 100%); }
+  #stage .axis-row.dir-right .axis-line::after { right: 1.5px; }
+  #stage .axis-row.dir-left .axis-line::after { left: 1.5px; }
+  #stage .axis-row.show-line .axis-line { clip-path: inset(-8px -4px); transition: clip-path .55s ease-in-out; }
+  #stage .axis-row.hiding .axis-line { transition: clip-path .45s ease-in-out; }
+  #stage .axis-row.hiding.hide-to-right .axis-line { clip-path: inset(-8px -4px -8px 100%); }
+  #stage .axis-row.hiding.hide-to-left .axis-line { clip-path: inset(-8px 100% -8px -4px); }
+  #stage .name-connection-stretch { transform: none !important; transition: none; }
+  #stage .name-connection-line { stroke-dasharray: var(--len, 400) 2000; stroke-dashoffset: var(--len, 400); }
+  #stage .name-connection-head { opacity: 0; stroke-linejoin: round; }
+  #stage .is-drawn .name-connection-line { stroke-dashoffset: 0; transition: stroke-dashoffset .55s ease-in-out; }
+  #stage .is-drawn .name-connection-head { opacity: 1; transition: opacity .08s linear .5s; }
+  #stage .is-hiding .name-connection-line { stroke-dashoffset: calc(-1 * var(--len, 400)); transition: stroke-dashoffset .45s ease-in-out; }
+  #stage .is-hiding .name-connection-head { opacity: 0; transition: opacity .1s linear .36s; }
+  /* One picture fades into the next. */
+  #stage .preview { transition: opacity .6s ease, transform .6s ease; }
+  #stage .preview-card { transition: opacity .8s ease; }
+  #stage .identity-button { transition: color .6s ease; }
+  #stage .projects {
+    position: absolute;
+    inset: 66px var(--edge) 66px;
+    margin: 0;
+    gap: 0;
+    grid-template-rows:
+      minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.5fr) var(--preview-height) repeat(2, minmax(0, 1.65fr));
+  }
+  #stage .project-row:nth-child(4) { grid-row: 5; }
+  #stage .project-row:nth-child(5) { grid-row: 6; }
+  #stage .project-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; min-height: 0; }
+  #stage .project { padding: 9px 0; font-size: clamp(15px, 4.3vw, 18px); line-height: 1.15; text-wrap: balance; }
+  #stage .project.ar { font-size: clamp(14px, 3.95vw, 17px); line-height: 1.3; }
+  /* Closed titles take no room, so the line to the name starts at its word. */
+  #stage:not(.revealed):not(.collapsing) .project { max-width: 0; overflow: hidden; white-space: nowrap; }
+  #stage .project.ar { justify-self: end; }
+  /* The title whose picture is showing */
+  #stage .ph-now { font-style: italic; }
+  #stage .center, #stage .identity { position: absolute; }
+  #stage .center {
+    z-index: 8;
+    width: calc(100vw - 2 * var(--edge));
+    height: calc(var(--preview-height) - 24px);
+    max-width: none;
+  }
+  #stage .preview-card[data-preview] img { max-width: 100%; max-height: 100%; }
+  #stage .preview-card.video-card video { width: 100%; background: none; }
+  #stage .identity-button { font-size: 29px; }
+  #stage .identity-button::before { content: ""; position: absolute; inset: -12px -18px; }
+  #stage .info-nav { left: 0; right: 0; gap: clamp(20px, 6.5vw, 34px); }
+  #stage .info-nav.top { top: 14px; }
+  #stage .info-nav.bottom { bottom: 14px; }
+  #stage .info-link { padding: 12px 0; font-size: 18px; white-space: nowrap; }
+  @media (max-height: 620px) {
+    #swup #stage { --preview-height: clamp(130px, 31svh, 200px); }
+    #stage .axis-row.top { top: 18px; }
+    #stage .axis-row.bottom { bottom: 18px; }
+    #stage .projects { top: 52px; bottom: 52px; }
+    #stage .project { padding: 5px 0; font-size: 15px; }
+    #stage .project.ar { line-height: 1.2; }
+  }
+
+  /* ---------- ABOUT ---------- */
+
+  #swup .about-page { overflow: clip; }
+  #swup .about-hero { display: block; min-height: 0; }
+  #swup .about-hero-copy, #swup .about-hero-spacer { display: none; }
+  #swup .about-hero-image, #swup .about-hero-image img { height: auto; }
+  #swup .about-content { min-height: 0; padding: 0 var(--edge) 72px; }
+  #swup .about-origin { width: 100%; }
+  #swup .about-origin figcaption { margin-top: 9px; font-size: var(--portfolio-caption); }
+  #swup .about-bio { margin-top: 40px; font-size: var(--ph-text); }
+  #swup .about-bio p { margin-bottom: 1.2em; }
+  #swup .about-press { margin-top: 56px; }
+  #swup .about-press h2 { margin-bottom: 1em; }
+  #swup .about-press a { padding: 6px 0; }
+  #swup .about-press li + li { margin-top: 1em; }
+
+  /* ---------- ARTIST STATEMENT ---------- */
+
+  #swup .hero-image { width: 100%; }
+  #swup .hero-spacer { display: none; }
+  #swup .statement-content { padding: 0 var(--edge) 72px; }
+  #swup .statement-heading { display: none; }
+  #swup .statement-grid { display: block; }
+  #swup .statement-label { margin: 0 0 40px; font-size: var(--ph-text); text-align: right; }
+  #swup .statement-text { max-width: none; font-size: var(--ph-text); }
+  #swup .statement-text p { margin-bottom: 1.2em; }
+  #swup .statement-text p:last-child { margin-bottom: 0; }
+
+  /* ---------- CONTACT ---------- */
+
+  body:has(.contact-page) { overflow: auto; }
+  #swup .contact-page { display: block; width: 100%; min-height: 0; padding: 84px 0 0; }
+  #swup .contact-layout { display: block; width: 100%; }
+  #swup .contact-video-wrap { display: block; margin: 0 var(--edge) 28px; }
+  #swup .contact-video { display: block; width: min(54vw, 32svh); height: auto; max-height: none; aspect-ratio: 4 / 3; object-fit: cover; }
+  #swup .contact-info { margin: 0; padding: 0 var(--edge) 28px; }
+  #swup .contact-text { max-width: none; margin-bottom: 20px; font-size: 18px; }
+  #swup .contact-form { max-width: none; margin-top: 0; }
+  #swup .contact-form input, #swup .contact-form textarea { margin-bottom: 16px; padding: 7px 0; font-size: 17px; }
+  #swup .contact-form button { margin: 0 -14px; padding: 11px 14px; font-size: 18px; }
+  #swup .contact-links { margin-top: 8px; }
+  #swup .contact-links a { padding: 10px 0; font-size: 18px; }
+
+  /* ---------- PAINTINGS: one strip, one height, one line ---------- */
+
+  body:has(.paintings-page) { overscroll-behavior: none; }
+  #swup .paintings-page { --painting: calc(var(--col) / 1.345); width: 100%; height: 100vh; height: 100svh; }
+  #swup .paintings-page > .ph-region { position: absolute; inset: 0 0 auto; z-index: 5; }
+  #swup .mode-strip .paintings-gallery {
+    width: 100%;
+    height: 100%;
+    gap: 14px;
+    padding: 0 var(--edge);
+    scroll-snap-type: x mandatory;
+  }
+  #swup .mode-strip .painting-slide { flex: 0 0 auto; height: var(--painting); scroll-snap-align: center; scroll-snap-stop: always; }
+  #swup .mode-strip .painting-image { width: auto; height: var(--painting); max-width: none; max-height: none; }
+  #swup .mode-strip .painting-image:hover { transform: none; }
+  /* The details of the painting in the middle */
+  #swup .mode-strip .painting-meta {
+    top: calc(50svh + var(--painting) / 2 + 20px);
+    bottom: auto;
+    left: var(--edge);
+    right: var(--edge);
+    font-size: 16px;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .2s ease;
+  }
+  #swup .mode-strip .painting-meta.is-changing { opacity: 0; }
+  #swup .painting-meta-title { margin-bottom: 4px !important; }
+  #swup .painting-fullscreen { width: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
+  #swup .painting-fullscreen img { width: 100%; height: 100vh; height: 100dvh; }
+
+  /* ---------- ADAM ---------- */
+
+  #swup .adam-page { --page-x: var(--edge); --copy-size: var(--ph-text); --small-size: 15px; }
+  #swup .adam-hero, #swup .adam-hero-media, #swup .adam-hero-media img { min-height: 0; height: min(150vw, 100svh); }
+  #swup .adam-hero-wash { background: linear-gradient(rgb(0 0 0 / 0) 62%, rgb(0 0 0 / .55)); }
+  #swup .adam-hero::after { right: var(--edge); bottom: 20px; width: var(--col); }
+  #swup .adam-hero-media img { transform: none; transition: none; }
+  #swup .adam-hero-spacer { display: none; }
+  #swup .adam-intro { padding-top: 0; padding-bottom: 32px; }
+  #swup .adam-lede { margin-bottom: 44px; font-size: var(--ph-text); line-height: 1.5; }
+  #swup .adam-top-label { margin-bottom: 18px; font-size: 20px; }
+  #swup .adam-top-synopsis-grid { grid-template-columns: 1fr; gap: 14px; font-size: var(--ph-text); line-height: 1.5; }
+  #swup .adam-top-synopsis-grid .adam-kicker { margin-bottom: .5em; font-size: 16px; }
+  #swup .adam-top-synopsis-grid p { margin-bottom: .8em; }
+  #swup .adam-facts { margin-top: 22px; gap: .4em 1.4em; }
+  #swup .adam-stills { padding: 40px 0 32px; }
+  #swup .adam-still { width: var(--col); }
+  #swup .adam-still-two { margin-top: 16svh; }
+  #swup .adam-page figcaption, #swup .adam-test-film > p { margin-top: 9px; font-size: var(--portfolio-caption); }
+  #swup .adam-editorial, #swup .adam-awards { padding-top: 40px; padding-bottom: 40px; }
+  #swup .adam-editorial-label { margin-bottom: 18px; font-size: 20px; }
+  #swup .adam-columns { gap: 0; }
+  #swup .adam-editorial-body p { margin-bottom: 1.1em; }
+  #swup .adam-editorial-body p:last-child { margin-bottom: 0; }
+  #swup .adam-watch-link { padding: 4px 0; font-size: var(--ph-title); }
+  #swup .adam-making-heading { padding: 12svh var(--edge) 14svh; }
+  #swup .adam-making-eyebrow, #swup .adam-making-ar { font-size: var(--ph-title); }
+  #swup .adam-making-video { width: 100%; margin-top: 28px; }
+  #swup .adam-making-ar { margin: 24px 0 0; }
+  /* The drawings, and then the sets, rise one by one and settle as three
+     overlapping steps. */
+  #swup .adam-puppet-stack, #swup .adam-set-collage {
+    --h: calc(var(--w) * var(--shape));
+    --side: calc((var(--col) - var(--w)) / 2);
+    --top: calc((100svh - var(--h) - 2 * var(--drop)) / 2);
+    display: block;
+    min-height: 0;
+    padding: 24px var(--edge) 0;
+  }
+  #swup .adam-puppet-stack { --w: min(46vw, 29svh); --shape: 1.5; --drop: calc(var(--h) * .52); }
+  #swup .adam-set-collage { --w: 58vw; --shape: .75; --drop: calc(var(--h) * .74); }
+  #swup .adam-puppet-stack::after, #swup .adam-set-collage::after { content: ""; display: block; height: 42svh; }
+  #swup .adam-puppet.adam-puppet, #swup .adam-set.adam-set {
+    --n: 0;
+    position: sticky !important;
+    inset: auto !important;
+    top: calc(var(--top) + var(--n) * var(--drop)) !important;
+    width: var(--w) !important;
+    height: var(--h);
+    margin: 0 0 calc((2 - var(--n)) * var(--drop)) calc(var(--n) * var(--side));
+  }
+  #swup .adam-puppet.adam-puppet-two, #swup .adam-set.adam-set-two { --n: 1; }
+  #swup .adam-puppet.adam-puppet-three, #swup .adam-set.adam-set-three { --n: 2; }
+  #swup .adam-puppet img, #swup .adam-set img { width: 100%; height: 100%; object-fit: cover; }
+  #swup .adam-prototype-copy { margin-top: 0; padding: 40px var(--edge) 48px; }
+  #swup :is(.adam-armature-copy, .adam-passport-copy) { padding-top: 32px; padding-bottom: 48px; }
+  #swup .adam-last-copy { padding-top: 40px; padding-bottom: 48px; }
+  #swup :is(.adam-prototype-copy, .adam-armature-copy, .adam-passport-copy, .adam-last-copy) .adam-editorial-body {
+    width: 100%;
+    font-size: var(--ph-text);
+    line-height: 1.5;
+  }
+  #swup .adam-test-film { padding: 0 var(--edge) 16px; }
+  #swup .adam-passports { padding: 0 var(--edge); }
+
+  /* ---------- MOROCCAN LANTERN ---------- */
+
+  #swup .lamp-page { --page-x: var(--edge); --copy-size: var(--ph-text); --small-size: 15px; }
+  #swup .lamp-opening .lamp-hero-scroll { height: auto; overflow: visible; }
+  /* Phones get their own tall film (video/lamp-phone.mp4). The box has the
+     shape of that film, so the lantern is never cut. */
+  #swup .lamp-hero-media { position: relative; width: 100%; height: auto; aspect-ratio: 592 / 944; background: #7b776a; }
+  #swup .lamp-hero-media video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+  #swup .lamp-hero-spacer, #swup .lamp-fallback-title { display: none; }
+  #swup .lamp-page.lamp-ready [data-reveal]:not(.is-visible) { transform: translateY(28px); }
+  #swup .lamp-opening .lamp-intro { padding: 0 var(--edge) 8px; }
+  #swup .lamp-intro-copy { margin-left: 0; padding: 0; animation: none; }
+  #swup .lamp-lede { margin-bottom: 30px !important; font-size: 22px; line-height: 1.35; }
+  #swup .lamp-synopsis-grid { gap: 24px; font-size: var(--ph-text); line-height: 1.5; }
+  #swup .lamp-kicker { margin-bottom: .5em !important; font-size: 16px; }
+  #swup .lamp-process-note { font-size: var(--ph-text); line-height: 1.5; }
+  #swup .lamp-project-links { margin-top: 1.4em; gap: 0 2em; font-size: var(--ph-text); }
+  #swup .lamp-project-links a { padding: 11px 0; }
+  #swup .lamp-gallery { --sheet-width: var(--col); --sheet-gap: 14px; height: auto; padding: 48px 0 8px; view-timeline-name: none; }
+  #swup .lamp-gallery-stage { position: static; display: block; height: auto; overflow: visible; }
+  #swup .lamp-gallery-content { animation: none; }
+  #swup .lamp-gallery-bar { width: auto; margin: 0 var(--edge) 18px; }
+  #swup .lamp-gallery-bar h2, #swup .lamp-featured-heading h2 { font-size: var(--ph-title); line-height: 1.05; }
+  #swup .lamp-sheet-viewport { overflow: visible; }
+  #swup .lamp-sheet-track { width: 100%; animation: none; }
+  #swup .lamp-sheet { width: var(--sheet-width); }
+  #swup .ph-hold .lamp-gallery { position: absolute; inset: 0; padding: 0; }
+  #swup .ph-hold .lamp-gallery-content.ph-beat { left: 0 !important; width: 100% !important; }
+  #swup .ph-hold .lamp-sheet-track {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--sheet-gap);
+    width: max-content;
+    padding-inline: var(--edge);
+    will-change: transform;
+  }
+  #swup .ph-hold .lamp-sheet { flex: 0 0 var(--sheet-width); margin-inline: 0 !important; }
+  #swup .lamp-page figcaption { color: var(--portfolio-ink); margin-top: 9px; font-size: var(--portfolio-caption); }
+  #swup .lamp-featured-heading { padding: 56px var(--edge) 8px; }
+  #swup .lamp-details-grid { gap: 44px; padding: 16px var(--edge) 24px; }
+
+  /* ---------- PAUL TAZEWELL ---------- */
+
+  #swup .tazewell-page { --page-x: var(--edge); }
+  #swup .tz-opening-wrap { display: block; height: auto; }
+  #swup .tz-hero { display: block; min-height: 0; height: auto; }
+  #swup .tz-hero-left { display: none; }
+  /* The rendering already has a black edge, so the black simply continues. */
+  #swup .tz-hero-image { width: 100%; height: auto; margin: 0; padding-top: 88px; background: #000; }
+  #swup .tz-hero-image img { display: block; width: 100%; height: auto; }
+  #swup .tz-intro-head { padding: 0 var(--edge); }
+  #swup .tz-intro-location { font-size: var(--ph-title); text-align: right; }
+  #swup .tz-intro { padding: 48px var(--edge) 32px; }
+  #swup .tz-intro-year { margin-bottom: 28px; font-size: 20px; }
+  #swup .tz-intro-role { margin-bottom: 28px; font-size: 16px; }
+  #swup .tz-exhibition-title { margin-bottom: .9em; font-size: 22px; }
+  #swup .tz-intro-copy { font-size: var(--ph-text); line-height: 1.5; }
+  #swup .tz-intro-copy p { margin-bottom: 1.1em; }
+  #swup .tz-room3-story { padding: 32px 0 8px; }
+  #swup .tz-room3 { width: var(--col); }
+  #swup .tz-callout { font-size: 17px; line-height: 1.35; }
+  #swup .tz-callout-number { font-size: 15px; }
+  #swup .tazewell-page figcaption { margin-top: 9px; font-size: var(--portfolio-caption); }
+  #swup .tz-scene .tz-scene-copy { width: var(--col); padding: 48px 0; font-size: var(--ph-text); line-height: 1.5; }
+  #swup .tz-scene .tz-scene-images { display: block; width: var(--col); }
+  #swup .tz-scene .tz-scene-images figure + figure { margin-top: 28px; }
+  #swup .tz-study-final { width: var(--col); margin: 32px auto 48px; }
+  #swup .tz-closing-copy { width: var(--col); margin: 14svh auto; font-size: var(--ph-text); line-height: 1.5; }
+
+  /* Room 3: the view moves from the whole room to each note. */
+  #swup .tz-room3-story.ph-hold { padding: 0; }
+  #swup .ph-hold .tz-room3 { position: absolute; inset: 0; width: 100%; margin: 0; }
+  #swup .ph-hold .tz-room3 > :is(img, svg) { display: none; }
+  .ph-cam { position: absolute; left: 0; width: 100%; overflow: hidden; }
+  .ph-hold .ph-cam { display: block; }
+  .ph-move { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+  .ph-move img { display: block; width: 100%; height: 100%; }
+  .ph-move svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ph-move path { fill: none; stroke: #111; stroke-width: .42; stroke-linecap: round; stroke-linejoin: round; }
+  .ph-move .ph-line { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  #swup .ph-hold .tz-callout {
+    position: absolute;
+    z-index: 2;
+    inset: var(--card-top) auto auto calc(var(--edge) + 1vw);
+    width: calc(var(--col) - 2vw);
+    margin: 0;
+    animation: none;
+    transform: rotate(-.8deg) !important;
+  }
+  #swup .ph-hold .tz-callout-2 { transform: rotate(.8deg) !important; }
+
+  /* ---------- WAYFINDING ---------- */
+
+  #swup .wayfinding-page { --page-x: var(--edge); --copy-size: var(--ph-text); --caption: 15px; --body: var(--ph-text); overflow-x: clip; }
+  #swup .wayfinding-page .hero { height: auto; }
+  #swup .wayfinding-page .model { position: static; width: 92vw; margin: -20px 0 0 2vw; transform: none; }
+  #swup .wayfinding-page .level { padding: 14px 6px 14px 0; font-size: clamp(11.5px, 3.7vw, 15px); }
+  #swup .wayfinding-page .model-tools { margin: 2px 0 0; }
+  #swup .wayfinding-page .location { height: auto; padding: 40px var(--edge) 0; font-size: var(--ph-title); line-height: 1; }
+  #swup .wayfinding-page .intro { display: block; padding: 48px var(--edge) 0; }
+  #swup .wayfinding-page .year { margin-bottom: 28px; font-size: 20px; }
+  #swup .wayfinding-page :is(.role, .observations h2) { font-size: 16px; }
+  #swup .wayfinding-page .intro .title { min-height: 0; padding: 28px 0 .9em; font-size: 22px; text-wrap: pretty; }
+  #swup .wayfinding-page .intro-copy { font-size: var(--ph-text); line-height: 1.5; }
+  #swup .wayfinding-page .quote { padding: 20svh 0; }
+  #swup .wayfinding-page :is(blockquote, .quote h2) { padding: 0 var(--edge); font-size: 10vw; }
+  #swup .wayfinding-page .quote figcaption { margin-top: 18px; }
+  #swup .wayfinding-page .copy { width: var(--col); margin: 0 auto; }
+  #swup .wayfinding-page figcaption { margin-top: 10px; }
+
+  /* Notes and screens, one after the other when nothing is moving */
+  #swup .wayfinding-page .notebook { display: block; }
+  #swup .wayfinding-page .notebook:not(.ph-hold) .sheets { position: static; display: block; height: auto; padding: 0; }
+  #swup .wayfinding-page .notebook:not(.ph-hold) .paper-stack { width: 100%; aspect-ratio: auto; }
+  #swup .wayfinding-page .notebook:not(.ph-hold) .sheet {
+    position: relative; inset: auto; display: block; margin-bottom: 32px; opacity: 1; transform: none; pointer-events: auto;
+  }
+  #swup .wayfinding-page .notebook:not(.ph-hold) .observations article { min-height: 0; padding: 0 0 40px; }
+  #swup .wayfinding-page .observations h2 { margin: 0 0 12px; }
+  #swup .wayfinding-page .observations article p + p { margin-top: .9em; }
+  #swup .wayfinding-page .paper-link { margin-top: 10px; padding: 6px 0; }
+
+  /* Notebook: sit with the page, then it makes room for its words. */
+  #swup .wayfinding-page .notebook.ph-hold { padding: 0; }
+  #swup .ph-hold .sheets { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; }
+  #swup .ph-hold .paper-stack { position: static; width: 100%; height: 0; aspect-ratio: auto; }
+  #swup .wayfinding-page .ph-hold .sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: block;
+    width: var(--sheet-w);
+    margin: 0;
+    transform: translate(var(--sheet-x), var(--sheet-y)) scale(var(--sheet-s)) rotate(var(--sheet-r, 0deg));
+    transform-origin: 50% 0;
+    transition: none;
+    will-change: transform;
+  }
+  #swup .wayfinding-page .ph-hold .sheet i { transform: scaleX(0) skew(-8deg); transition: transform .5s ease .1s; }
+  #swup .wayfinding-page .ph-hold .sheet.ph-lit i { transform: scaleX(1) skew(-8deg); }
+  #swup .wayfinding-page .ph-hold .sheet :is(img, button) { width: 100%; max-width: none; height: auto; max-height: none; }
+  #swup .wayfinding-page .ph-hold .sheet figcaption { opacity: var(--sheet-caption, 1); text-align: center; white-space: nowrap; }
+  #swup .ph-hold .observations { position: absolute; inset: var(--words-top) auto auto var(--edge); width: var(--col); }
+  #swup .wayfinding-page .ph-hold .observations article {
+    position: absolute;
+    inset: 0 0 auto;
+    display: block;
+    min-height: 0;
+    padding: 0;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  /* The scenes keep the timing of the laptop version. */
+  #swup .wayfinding-page .stage { display: block; padding: 40px 0; }
+  #swup .wayfinding-page .stage > .visual { margin: 36px auto 0; }
+  #swup .wayfinding-page .motion-stage .stage {
+    display: grid;
+    align-items: center;
+    row-gap: 0;
+    height: 100vh;
+    height: 100lvh;
+    padding: 0 0 calc(100lvh - 100svh);
+  }
+  #swup .wayfinding-page .motion-stage .stage > * { margin: 0 auto; }
+  #swup .wayfinding-page .scene.motion-stage { height: 230vh; height: 230lvh; }
+  #swup .wayfinding-page .flow.motion-stage { height: 270vh; height: 270lvh; }
+  #swup .wayfinding-page .tree { width: min(var(--col), calc((100svh - 116px) * .58)); }
+  #swup .wayfinding-page .tree .chart > svg:not(.ph-map) { display: none; }
+  .ph-map { display: block; width: 100%; height: auto; }
+  .motion-stage .ph-map g[data-i] { opacity: 0; transition: opacity .3s ease calc(var(--i) * 45ms); }
+  .motion-stage .ph-map path[data-i] { stroke-dashoffset: 1; transition: stroke-dashoffset .5s ease calc(var(--i) * 45ms); }
+  .motion-stage .is-drawn .ph-map g[data-i] { opacity: 1; }
+  .motion-stage .is-drawn .ph-map path[data-i] { stroke-dashoffset: 0; }
+  #swup .wayfinding-page .tree figcaption { margin-top: 14px; }
+  #swup .wayfinding-page .drawing-study { width: var(--col); }
+  #swup .wayfinding-page .drawing-study figcaption { text-align: left; }
+  #swup .wayfinding-page .problem .stage { grid-template-columns: 1fr; }
+  #swup .wayfinding-page .problem.motion-stage { height: 250vh; height: 250lvh; }
+  #swup .wayfinding-page .problem.motion-stage .stage { align-content: center; row-gap: 36px; }
+  #swup .wayfinding-page .problem .stage .route-frame { grid-area: 1 / 1; width: var(--col); margin: 0 auto; }
+  #swup .wayfinding-page .problem .stage .route-story { grid-area: 2 / 1; width: var(--col); margin: 36px auto 0; }
+  #swup .wayfinding-page .problem.motion-stage .stage .route-story { align-items: start; margin-top: 0; }
+  #swup .wayfinding-page .route-frame :is(p, figcaption) { margin-top: 10px; text-align: left; }
+  #swup .wayfinding-page .plan-labels { font-size: 29px; }
+  #swup .wayfinding-page .plan-labels text:nth-child(-n+2) { transform: translate(4px, 3px); }
+  #swup .wayfinding-page .plan-labels text:nth-child(3) { transform: translate(4px, -4px); }
+  #swup .wayfinding-page .plan-labels text:nth-child(4) { transform: translate(2px, 5px); }
+  #swup .wayfinding-page .route-story h2 { margin-bottom: 18px; font-size: 12vw; }
+  #swup .wayfinding-page .editor .copy { padding: 14svh 0 48px; }
+  #swup .wayfinding-page .editor figure { width: var(--col); }
+  #swup .wayfinding-page .screens { display: block; width: var(--col); }
+  #swup .wayfinding-page .screens figure + figure { width: min(46vw, calc((100svh - 124px - var(--col) * .5625) * .5)); margin: 14px 0 0 auto; }
+  #swup .wayfinding-page figcaption a { display: inline-block; padding: 6px 0; white-space: nowrap; }
+  #swup .wayfinding-page .screens figcaption { margin-top: 4px; }
+  #swup .wayfinding-page .screens figure + figure figcaption { display: flex; justify-content: flex-end; }
+  #swup .wayfinding-page .test-photos { gap: 12px; }
+  #swup .wayfinding-page .closing { margin: 14svh auto 0; }
+  #swup .wayfinding-page .viewer { width: 100%; height: 100vh; height: 100dvh; }
+  #swup .wayfinding-page .view-tools { height: 64px; gap: 20px; padding: 0 var(--edge); font-size: 17px; white-space: nowrap; }
+  #swup .wayfinding-page .view-tools p { overflow: hidden; text-overflow: ellipsis; }
+  #swup .wayfinding-page .pan { height: calc(100dvh - 64px); padding: 0 10px 20px; }
+  #swup .wayfinding-page .pan.big img { width: 300%; }
+
+  /* ---------- NEXT PROJECT ----------
+     Black on paper. The picture arrives and the title turns white. */
+  #swup .project-nav { --preview-width: var(--col); min-height: 100vh; min-height: 100svh; font-size: 17px; }
+  #swup .project-nav__next { animation: none; }
+  #swup .project-nav__next.is-near .project-nav__art { opacity: 1; transform: scale(1); }
+  #swup .project-nav__next.is-near .project-nav__title { color: #fff; }
+  #swup .project-nav--drawing .project-nav__next.is-near .project-nav__title { color: var(--portfolio-ink); }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  #swup .painting-fullscreen.is-wide img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100dvh;
+    height: 100vw;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
