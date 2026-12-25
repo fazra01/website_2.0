@@ -340,3 +340,17 @@ body {
   }
 
 }
+/* SLIDING WITH A MOUSE */
+
+.mode-strip .paintings-gallery {
+  scroll-snap-type: none;
+}
+
+.mode-focus .paintings-gallery {
+  scroll-behavior: auto;
+}
+
+.is-sliding,
+.is-sliding * {
+  cursor: grabbing !important;
+}

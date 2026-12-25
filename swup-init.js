@@ -1460,3 +1460,246 @@ if (document.readyState === "loading") {
     init();
   }
 })();
+/* =====================================
+   PAINTINGS - SLIDING WITH A MOUSE
+   Drag or scroll at every click level:
+   strip, single painting, full screen.
+===================================== */
+
+;(() => {
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let gallery = null;
+  let frame = null;
+  let position = 0;      // where the strip is
+  let target = 0;        // where it is heading
+  let softness = 100;    // how gently it settles
+  let drag = null;
+  let dragged = false;   // true right after a drag, so it isn't read as a click
+  let turning = false;   // a full screen painting is changing
+  const wheel = { sum: 0, peak: 0, last: 0, stepped: 0, locked: false };
+
+  const full = () => document.querySelector(".painting-fullscreen.open");
+  const inFocus = () => Boolean(document.querySelector(".paintings-page.mode-focus"));
+  const find = () => (gallery = document.getElementById("paintingsGallery"));
+  const end = () => gallery.scrollWidth - gallery.clientWidth;
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+  function stop() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = null;
+    if (gallery) gallery.style.scrollSnapType = "";
+  }
+
+  /* Glide toward the target, fast at first and then settling. */
+  function glide(speed) {
+    softness = speed;
+    if (frame) return;
+    gallery.style.scrollSnapType = "none";
+    let before = null;
+
+    function step(now) {
+      if (!gallery.isConnected) { frame = null; return; }
+      const time = before === null ? 16 : Math.max(0, now - before);
+      position += (target - position) * (1 - Math.exp(-time / softness));
+      before = now;
+      if (still.matches || Math.abs(target - position) < .5) {
+        gallery.scrollLeft = position = target;
+        stop();
+        return;
+      }
+      gallery.scrollLeft = position;
+      frame = requestAnimationFrame(step);
+    }
+    frame = requestAnimationFrame(step);
+  }
+
+  /* One painting at a time */
+  function goTo(index) {
+    const last = gallery.querySelectorAll(".painting-slide").length - 1;
+    if (!frame) position = gallery.scrollLeft;
+    target = clamp(index, 0, last) * gallery.clientWidth;
+    glide(110);
+  }
+
+  function nearest() {
+    const place = frame ? target : gallery.scrollLeft;
+    return Math.round(place / gallery.clientWidth);
+  }
+
+  /* Full screen: the painting leaves on one side, the next enters on the other. */
+  async function turnFull(direction, from = 0) {
+    const image = document.getElementById("paintingFullscreenImage");
+    const images = [...gallery.querySelectorAll(".painting-image")];
+    const next = images[images.findIndex(item => item.src === image.src) + direction];
+    if (turning) return;
+    turning = true;
+    const move = (a, b, ease) => image.animate(
+      [{ transform: `translateX(${a}px)` }, { transform: `translateX(${b}px)` }],
+      { duration: still.matches ? 0 : 260, easing: ease, fill: "forwards" }
+    );
+    const moves = [];
+    try {
+      if (!direction || !next) {
+        moves.push(move(from, 0, "ease-out"));
+        await moves[0].finished;
+      } else {
+        const side = direction * window.innerWidth;
+        moves.push(move(from, -side, "ease-in"));
+        await moves[0].finished;
+        if (full()) {
+          image.src = next.src;
+          image.alt = next.alt;
+          await image.decode().catch(() => {});
+          gallery.scrollLeft = images.indexOf(next) * gallery.clientWidth;
+          moves.push(move(side, 0, "ease-out"));
+          await moves[1].finished;
+        }
+      }
+    } finally {
+      moves.forEach(item => item.cancel());
+      image.style.transform = "";
+      turning = false;
+    }
+  }
+
+  function step(direction) {
+    if (full()) turnFull(direction);
+    else goTo(nearest() + direction);
+  }
+
+  /* SCROLL WHEEL */
+  window.addEventListener("wheel", event => {
+    if (event.ctrlKey || !find()) return;
+    if (!full() && !gallery.contains(event.target)) return;
+
+    const sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    // Sideways trackpad swipes already move smoothly on their own.
+    if (sideways && !event.shiftKey && !full()) { stop(); return; }
+
+    event.preventDefault();
+    event.stopPropagation();
+    if (drag) return;
+    const unit = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? window.innerHeight : 1;
+    const amount = (sideways ? event.deltaX : event.deltaY) * unit;
+
+    if (!full() && !inFocus()) {
+      if (!frame) position = target = gallery.scrollLeft;
+      target = clamp(target + amount, 0, end());
+      glide(90);
+      return;
+    }
+
+    // One push of the wheel moves one painting, however long it coasts.
+    const now = performance.now();
+    const size = Math.abs(amount);
+    if (now - wheel.last > 160 || wheel.sum * amount < 0) {
+      wheel.sum = wheel.peak = 0;
+      wheel.locked = false;
+    }
+    wheel.last = now;
+    wheel.sum += amount;
+    wheel.peak = Math.max(wheel.peak, size);
+    if (wheel.locked && now - wheel.stepped > 700 && size > wheel.peak * .6) wheel.locked = false;
+    if (wheel.locked || Math.abs(wheel.sum) < 16) return;
+    wheel.locked = true;
+    wheel.stepped = now;
+    step(Math.sign(amount));
+  }, { capture: true, passive: false });
+
+  /* DRAG */
+  window.addEventListener("pointerdown", event => {
+    dragged = false;
+    if (event.pointerType !== "mouse" || event.button !== 0 || turning || !find()) return;
+    if (!full() && !gallery.contains(event.target)) return;
+    if (!full() && frame) {
+      cancelAnimationFrame(frame);
+      frame = null;
+    }
+    drag = {
+      x: event.clientX, left: gallery.scrollLeft, moved: 0,
+      index: nearest(), speed: 0, lastX: event.clientX, time: performance.now()
+    };
+  }, true);
+
+  window.addEventListener("pointermove", event => {
+    if (!drag) return;
+    if (!(event.buttons & 1)) { release(); return; }
+    drag.moved = event.clientX - drag.x;
+    if (!dragged && Math.abs(drag.moved) < 5) return;
+    dragged = true;
+    document.documentElement.classList.add("is-sliding");
+
+    const now = performance.now();
+    const time = Math.max(1, now - drag.time);
+    drag.speed = drag.speed * .6 + ((event.clientX - drag.lastX) / time) * .4;
+    drag.lastX = event.clientX;
+    drag.time = now;
+
+    if (full()) {
+      document.getElementById("paintingFullscreenImage").style.transform =
+        `translateX(${drag.moved}px)`;
+    } else {
+      gallery.style.scrollSnapType = "none";
+      gallery.scrollLeft = drag.left - drag.moved;
+    }
+  }, true);
+
+  function release() {
+    if (!drag) return;
+    const { moved, index, time } = drag;
+    const speed = performance.now() - time > 80 ? 0 : drag.speed;
+    drag = null;
+    document.documentElement.classList.remove("is-sliding");
+    if (!dragged) {
+      if (!full()) stop();
+      return;
+    }
+
+    const far = Math.abs(moved) > window.innerWidth * .12;
+    const flick = Math.abs(speed) > .35 && speed * moved > 0;
+    const direction = far || flick ? -Math.sign(moved) : 0;
+
+    if (full()) {
+      turnFull(direction, moved);
+    } else if (inFocus()) {
+      goTo(index + direction);
+    } else {
+      position = gallery.scrollLeft;
+      target = clamp(position - speed * 320, 0, end());
+      glide(320);
+    }
+  }
+  window.addEventListener("pointerup", release, true);
+  window.addEventListener("pointercancel", release, true);
+  window.addEventListener("dragstart", event => {
+    if (event.target.matches?.(".painting-image, .painting-fullscreen img")) event.preventDefault();
+  }, true);
+
+  /* A drag never counts as a click. A real click ends any movement first. */
+  window.addEventListener("click", event => {
+    if (dragged || (turning && full())) {
+      dragged = false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    if (find()) stop();
+  }, true);
+
+  /* Leaving full screen: show the title of the painting now in view. */
+  const refresh = () => requestAnimationFrame(() => {
+    if (find() && inFocus() && !full()) gallery.dispatchEvent(new Event("scroll"));
+  });
+  window.addEventListener("click", refresh);
+  window.addEventListener("keydown", event => {
+    if (!find()) return;
+    const direction = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (full() && direction) {
+      event.preventDefault();
+      turnFull(direction);
+    } else {
+      stop();
+      if (event.key === "Escape") refresh();
+    }
+  }, true);
+})();
