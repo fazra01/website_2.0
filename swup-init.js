@@ -2639,3 +2639,41 @@ document.head.append(Object.assign(document.createElement("script"), { src: "nam
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
   else start();
 })();
+
+/* Phones and tablets: draw the laptop's arrow, because they turn it into an
+   emoji. Also center the film on the contact page. */
+;(() => {
+  if (!window.matchMedia("(max-width: 760px), (hover: none)").matches) return;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    .site-arrow { display: inline-block; width: .81em; height: .81em; margin-left: .06em; vertical-align: -.08em; fill: currentColor; }
+    @media (max-width: 760px) {
+      #swup .contact-page .contact-video-wrap .contact-video { margin-inline: auto; }
+    }
+  `;
+  // Outside the part that changes between pages, so it always stays.
+  document.body.append(style);
+
+  function drawArrows() {
+    const root = document.getElementById("swup");
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const found = [];
+    while (walker.nextNode()) {
+      if (walker.currentNode.data.includes("\u2197")) found.push(walker.currentNode);
+    }
+    found.forEach(text => {
+      const holder = document.createElement("template");
+      holder.innerHTML = '<svg class="site-arrow" width="14" height="14" viewBox="28 33 839 837" aria-hidden="true">' +
+        '<path d="M867 33 552 153l11 26 174-47L28 845l24 25 713-712-47 174 23 17z"/></svg>';
+      const rest = text.splitText(text.data.indexOf("\u2197"));
+      rest.data = rest.data.slice(1).replace(/^\ufe0e|^\ufe0f/, "");
+      rest.before(holder.content);
+    });
+  }
+
+  swup.hooks.on("page:view", drawArrows);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", drawArrows, { once: true });
+  else drawArrows();
+})();
