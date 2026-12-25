@@ -1703,3 +1703,4 @@ if (document.readyState === "loading") {
     }
   }, true);
 })();
+document.head.append(Object.assign(document.createElement("script"), { src: "name-icon.js" }));
