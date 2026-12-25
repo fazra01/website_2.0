@@ -2607,7 +2607,7 @@ document.head.append(Object.assign(document.createElement("script"), { src: "nam
   function start() {
     clear();
     const root = document.getElementById("swup");
-    if (!root || !phone.matches) return;
+    if (!root) return; if (!phone.matches) { if (matchMedia("(hover: none)").matches) { home(root); nextProject(root); } return; }
     [open, home, paintings, films, tallFilm, still() && lantern, still() && tazewell, wayfinding, nextProject, name].forEach(run => {
       try { if (run) run(root); } catch (error) { console.error(error); }
     });
@@ -2676,4 +2676,128 @@ document.head.append(Object.assign(document.createElement("script"), { src: "nam
   swup.hooks.on("page:view", drawArrows);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", drawArrows, { once: true });
   else drawArrows();
+})();
+
+/* Touch screens: upright ones use the phone layout and sideways ones use the
+   laptop layout, whatever their size. */
+;(() => {
+  const touch = window.matchMedia("(hover: none)");
+  const upright = window.matchMedia("(orientation: portrait)");
+  const meta = document.querySelector('meta[name="viewport"]');
+  const view = window.visualViewport;
+  if (!meta || !view || !touch.matches || window.top !== window) return;
+
+  const normal = meta.content;
+  let last = 0;
+  function fit() {
+    // The real width of the screen, whatever the page is set to now
+    const width = Math.round(view.width * view.scale);
+    if (Math.abs(width - last) < 3) return;
+    last = width;
+    const layout = upright.matches ? (width > 760 ? 760 : 0) : (width < 800 ? 800 : 0);
+    meta.content = layout ? "width=" + layout : normal;
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  upright.addEventListener("change", fit);
+})();
+
+/* Laptops: over a dark picture the fixed name turns white, only as far as the
+   picture reaches. Everywhere else it stays as it is. */
+;(() => {
+  const wide = window.matchMedia("(min-width: 761px)");
+  const copies = new WeakMap();
+  let pictures = [], frame = 0, painted = false;
+
+  // A tiny copy of a picture tells how dark the part behind the name is.
+  function isDark(picture, name) {
+    // The films are dark, and their light changes, so the name keeps one color.
+    if (picture.tagName === "VIDEO") return true;
+    const width = picture.naturalWidth, height = picture.naturalHeight;
+    if (!width) return false;
+    let copy = copies.get(picture);
+    if (!copy) {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 32;
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#f7f7f3";
+      context.fillRect(0, 0, 32, 32);
+      try {
+        context.drawImage(picture, 0, 0, 32, 32);
+        copy = context.getImageData(0, 0, 32, 32).data;
+      } catch { return false; }
+      copies.set(picture, copy);
+    }
+    const box = picture.getBoundingClientRect();
+    const scale = getComputedStyle(picture).objectFit === "cover"
+      ? Math.max(box.width / width, box.height / height) : 0;
+    const cell = (value, start, size, whole) => {
+      const shown = scale ? size / (whole * scale) : 1;
+      const place = (1 - shown) / 2 + (value - start) / size * shown;
+      return Math.min(31, Math.max(0, Math.floor(place * 32)));
+    };
+    let sum = 0, count = 0;
+    for (let y = cell(name.top, box.top, box.height, height); y <= cell(name.bottom, box.top, box.height, height); y++) {
+      for (let x = cell(name.left, box.left, box.width, width); x <= cell(name.right, box.left, box.width, width); x++) {
+        const i = (y * 32 + x) * 4;
+        sum += copy[i] * .299 + copy[i + 1] * .587 + copy[i + 2] * .114;
+        count++;
+      }
+    }
+    return sum / count < 97;
+  }
+
+  function isShown(element) {
+    let amount = 1;
+    for (let item = element; item && item !== document.body; item = item.parentElement) {
+      const style = getComputedStyle(item);
+      if (style.visibility === "hidden") return false;
+      amount *= +style.opacity;
+    }
+    return amount > .5;
+  }
+
+  function paint() {
+    frame = 0;
+    const base = document.querySelector("#fadi-site-home-link > .fadi-link-base");
+    if (!base) return;
+    const name = base.getBoundingClientRect();
+    // These openings already have their own color change.
+    const opening = document.querySelector(".adam-page, .about-page, .tazewell-page") && scrollY < innerHeight;
+    let edge = null;
+    if (wide.matches && !opening && name.width) {
+      const middle = (name.left + name.right) / 2;
+      pictures.forEach(picture => {
+        const box = picture.getBoundingClientRect();
+        if (box.bottom <= name.top || box.top >= name.bottom || box.left > middle || box.right < middle) return;
+        if (isShown(picture)) edge = isDark(picture, name) ? box : null;
+      });
+    }
+    if (!edge) {
+      if (painted) ["color", "background-image", "-webkit-background-clip", "background-clip"]
+        .forEach(property => base.style.removeProperty(property));
+      painted = false;
+      return;
+    }
+    painted = true;
+    const place = value => Math.min(100, Math.max(0, (value - name.top) / name.height * 100)).toFixed(1) + "%";
+    const from = place(edge.top), to = place(edge.bottom);
+    base.style.setProperty("color", "transparent", "important");
+    base.style.setProperty("background-image", "linear-gradient(#111 " + from + ", #fff " + from + ", #fff " + to + ", #111 " + to + ")", "important");
+    base.style.setProperty("-webkit-background-clip", "text", "important");
+    base.style.setProperty("background-clip", "text", "important");
+  }
+  const ask = () => { if (!frame) frame = requestAnimationFrame(paint); };
+  function collect() {
+    pictures = [...document.querySelectorAll("#swup img, #swup video")]
+      .filter(item => !item.closest("dialog, .painting-fullscreen, .paintings-gallery, .project-nav, #stage"));
+    ask();
+  }
+
+  window.addEventListener("scroll", ask, { passive: true });
+  window.addEventListener("resize", ask);
+  setInterval(() => { if (!document.hidden && wide.matches) ask(); }, 500);
+  swup.hooks.on("page:view", collect);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", collect, { once: true });
+  else collect();
 })();

@@ -785,3 +785,116 @@
     transform: translate(-50%, -50%) rotate(90deg);
   }
 }
+
+/* =====================================================================
+   OTHER SCREENS
+   Tablets, phones held sideways, short windows and very large monitors.
+   A normal laptop window keeps the design above.
+===================================================================== */
+
+/* The white title needs something darker than the pale wall behind it. */
+@media (min-width: 761px) {
+  .hero-image::before {
+    content: "";
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    display: block;
+    height: 62vh;
+    margin-bottom: -62vh;
+    background: linear-gradient(rgb(24 14 18 / .46), rgb(24 14 18 / .4) 34%, rgb(24 14 18 / .16) 68%, rgb(24 14 18 / 0));
+    pointer-events: none;
+  }
+}
+
+/* Short windows: the whole homepage stays inside the window. */
+@media (min-width: 761px) and (max-height: 649px) {
+  #swup #stage { min-height: 0; }
+  #swup #stage .projects { inset-block: max(58px, 14vh); }
+  #swup #stage .project-row { min-height: 0; }
+}
+
+/* Phones held sideways: Contact starts below the name and can scroll. */
+@media (min-width: 761px) and (max-height: 549px) {
+  body:has(.contact-page) { overflow: auto; }
+  #swup .contact-page { align-items: flex-start; padding: 80px 0 24px; }
+  #swup .contact-form textarea { height: 36px; }
+  #swup .contact-text, #swup .contact-form input, #swup .contact-form textarea { margin-bottom: 10px; }
+  #swup .contact-form, #swup .contact-links { margin-top: 8px; }
+  #swup .contact-video { max-height: 62vh; }
+}
+
+/* Narrower windows: the picture stays between the two columns of titles. */
+@media (min-width: 761px) and (max-width: 1200px) {
+  #swup #stage .center { width: min(48vw, 30vw + 56px); }
+}
+
+/* Room 3 is never taller than the window that holds it. */
+@supports (animation-timeline: view()) and (view-timeline-name: --room3) {
+  @media (min-width: 761px) and (min-height: 550px) and (prefers-reduced-motion: no-preference) {
+    #swup .tz-room3 { width: min(92vw, 177.78vh - 40px); }
+  }
+  /* Too little height to hold it still: the picture scrolls with its notes. */
+  @media (min-width: 761px) and (max-height: 549px) {
+    #swup .tz-room3-story { height: auto; padding: 32px 0; }
+    #swup .tz-room3-sticky { position: relative; height: auto; overflow: visible; }
+    #swup :is(.tz-room3-line, .tz-room3-head, .tz-callout) { animation: none; }
+  }
+}
+
+/* Large monitors: Contact grows with the screen. */
+@media (min-width: 1800px) {
+  #swup .contact-layout { width: auto; grid-template-columns: 27vw 22vw; gap: 6vw; }
+  #swup .contact-video { width: 100%; }
+  #swup .contact-form { max-width: none; }
+  #swup .contact-text { max-width: none; font-size: clamp(21px, 1.15vw, 34px); }
+  #swup .contact-links a { font-size: clamp(21px, 1.15vw, 34px); line-height: 1.3; }
+  #swup :is(.contact-form label, .contact-form input, .contact-form textarea, .contact-form button) {
+    font-size: clamp(17px, .95vw, 28px);
+    line-height: 1.3;
+  }
+  #swup .contact-form textarea { height: 3.6em; }
+}
+
+/* Touch screens that use the laptop layout. There is no hover, so the
+   pictures take turns and the arrows lead the way, as they do on phones. */
+@media (hover: none) and (min-width: 761px) {
+  a, button { -webkit-tap-highlight-color: transparent; }
+  #swup #stage {
+    height: 100vh;
+    height: 100svh;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  #stage .axis-label { position: relative; }
+  #stage .axis-label::before { content: ""; position: absolute; inset: -14px -22px; }
+  #stage .project { position: relative; }
+  #stage .project::before { content: ""; position: absolute; inset: -10px -14px; }
+  /* Closed titles take no room, so both arrows leave from the same point. */
+  #stage:not(.revealed):not(.collapsing) .project { max-width: 0; overflow: hidden; white-space: nowrap; }
+  #stage .ph-now { font-style: italic; }
+  #stage .axis-line { transform: none !important; clip-path: inset(-8px 100% -8px -4px); transition: none; }
+  #stage .axis-row.dir-left .axis-line { clip-path: inset(-8px -4px -8px 100%); }
+  #stage .axis-row.dir-right .axis-line::after { right: 1.5px; }
+  #stage .axis-row.dir-left .axis-line::after { left: 1.5px; }
+  #stage .axis-row.show-line .axis-line { clip-path: inset(-8px -4px); transition: clip-path .55s ease-in-out; }
+  #stage .axis-row.hiding .axis-line { transition: clip-path .45s ease-in-out; }
+  #stage .axis-row.hiding.hide-to-right .axis-line { clip-path: inset(-8px -4px -8px 100%); }
+  #stage .axis-row.hiding.hide-to-left .axis-line { clip-path: inset(-8px 100% -8px -4px); }
+  #stage .name-connection-stretch { transform: none !important; transition: none; }
+  #stage .name-connection-line { stroke-dasharray: var(--len, 900) 4000; stroke-dashoffset: var(--len, 900); }
+  #stage .name-connection-head { opacity: 0; }
+  #stage .is-drawn .name-connection-line { stroke-dashoffset: 0; transition: stroke-dashoffset .55s ease-in-out; }
+  #stage .is-drawn .name-connection-head { opacity: 1; transition: opacity .08s linear .5s; }
+  #stage .is-hiding .name-connection-line { stroke-dashoffset: calc(-1 * var(--len, 900)); transition: stroke-dashoffset .45s ease-in-out; }
+  #stage .is-hiding .name-connection-head { opacity: 0; transition: opacity .1s linear .36s; }
+  #stage .preview { transition: opacity .6s ease, transform .6s ease; }
+  #stage .preview-card { transition: opacity .8s ease; }
+  #stage .identity-button { transition: color .6s ease; }
+  #stage .identity-button.name-light { text-shadow: 0 0 10px rgb(0 0 0 / .5), 0 0 3px rgb(0 0 0 / .3); }
+
+  #swup .project-nav__next.is-near .project-nav__art { opacity: 1; transform: scale(1); }
+  #swup .project-nav__next.is-near .project-nav__title { color: #fff; }
+  #swup .project-nav--drawing .project-nav__next.is-near .project-nav__title { color: var(--portfolio-ink); }
+}
